@@ -1,0 +1,5 @@
+streamlit
+apify-client
+anthropic
+beautifulsoup4
+python-dotenv
