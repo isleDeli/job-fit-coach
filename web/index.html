@@ -116,7 +116,13 @@ body.th-burgundy .hint.err,body.th-green .hint.err{color:#7f1d1d}
 .intake.away{visibility:hidden}
 .field[hidden],.silinks[hidden],.account[hidden]{display:none}
 .account{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:calc(var(--n)*4) calc(var(--n)*14);margin-top:calc(var(--n)*12);font-size:calc(var(--n)*12);color:#444}
-.signin{margin:auto;inset:0;height:fit-content;border:0;width:min(calc(var(--n)*460),calc(100vw - 32px));padding:calc(var(--n)*34) calc(var(--n)*52) calc(var(--n)*30)}
+/* larger than the page scale, and never too small to read */
+.signin{--n:clamp(1px,min(100vw / 1440,100vh / 900)*1.45,2px);margin:auto;inset:0;height:fit-content;max-height:calc(100vh - 24px);overflow-y:auto;border:0;width:min(calc(var(--n)*480),calc(100vw - 24px));padding:calc(var(--n)*42) calc(var(--n)*48) calc(var(--n)*36)}
+.signin .field{font-size:calc(var(--n)*14);padding-top:calc(var(--n)*18)}
+.signin .field input{font-size:calc(var(--n)*15)}
+.signin .linkbtn{font-size:calc(var(--n)*13)}
+.signin .linkbtn[hidden]{display:none}
+.signin h2{font-size:min(calc(var(--n)*50),10.5vw)}
 .signin::backdrop{background:rgba(13,15,14,.62);backdrop-filter:blur(8px)}
 .signin p{min-height:1.4em;margin:calc(var(--n)*12) 0;font-size:calc(var(--n)*13);line-height:1.4;color:#444}
 .signin p.err{color:#b91c1c}
@@ -258,13 +264,13 @@ body.th-burgundy .hint.err,body.th-green .hint.err{color:#7f1d1d}
 <dialog class="ticket signin" id="signin" aria-labelledby="siTitle">
   <i class="hole h1"></i><i class="hole h2"></i><i class="hole h3"></i><i class="hole h4"></i>
   <form id="signinForm">
-    <h2 id="siTitle">SIGN IN</h2>
+    <h2 id="siTitle">CREATE ACCOUNT</h2>
     <label class="field" id="siEmail"><span>EMAIL</span><input name="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
     <label class="field" id="siPassword"><span>PASSWORD</span><input name="password" type="password"></label>
     <p id="siMessage" role="status" aria-live="polite"></p>
-    <button class="go" id="siGo" type="submit">sign in →</button>
+    <button class="go" id="siGo" type="submit">create account →</button>
     <div class="silinks" id="siProviders"></div>
-    <div class="silinks"><button type="button" class="linkbtn" id="siSwap">create an account</button><button type="button" class="linkbtn" id="siForgot">forgot password</button></div>
+    <div class="silinks"><button type="button" class="linkbtn" id="siSwap">have an account? sign in</button><button type="button" class="linkbtn" id="siForgot">forgot password</button></div>
   </form>
 </dialog>
 <script type="module" src="/auth.js"></script>

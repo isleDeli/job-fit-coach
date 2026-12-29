@@ -8,12 +8,12 @@ const card = $('signin'), form = $('signinForm'), message = $('siMessage'), acco
 const PROVIDERS = {google: 'Google', github: 'GitHub', gitlab: 'GitLab', bitbucket: 'Bitbucket'};
 const MODES = {
   in: {title: 'SIGN IN', go: 'sign in →', email: true, password: 'current-password'},
-  up: {title: 'JOIN', go: 'create account →', email: true, password: 'new-password'},
+  up: {title: 'CREATE ACCOUNT', go: 'create account →', email: true, password: 'new-password'},
   forgot: {title: 'RESET', go: 'email me a link →', email: true},
   invite: {title: 'WELCOME', go: 'set password →', password: 'new-password'},
   recovery: {title: 'NEW PASSWORD', go: 'save password →', password: 'new-password'},
 };
-let mode = 'in', settings = null, inviteToken = null;
+let mode = 'up', settings = null, inviteToken = null;
 
 function say(text, bad = false) {
   message.textContent = text;
@@ -34,7 +34,7 @@ function show(next, text = '') {
   form.password.placeholder = m.password === 'new-password' ? 'at least 8 characters' : '';
   form.password.value = '';
   $('siSwap').hidden = linked || (mode === 'in' && (!settings || settings.disableSignup));
-  $('siSwap').textContent = mode === 'in' ? 'create an account' : 'I have an account';
+  $('siSwap').textContent = mode === 'in' ? 'new here? create an account' : 'have an account? sign in';
   $('siForgot').hidden = mode !== 'in';
   $('siProviders').hidden = linked || mode === 'forgot';
   say(text);
@@ -50,7 +50,7 @@ async function refresh() {
   $('acEmail').textContent = s.email || '';
   $('acLeft').textContent = s.left == null ? '' : `${s.left} ${s.left === 1 ? 'search' : 'searches'} left today`;
   $('acOut').hidden = !s.email;
-  if (s.signedIn) card.close();
+  if (s.signedIn) { card.close(); localStorage.setItem('member', '1'); }
   return s.signedIn;
 }
 
@@ -106,7 +106,7 @@ async function start() {
   if (callback?.type === 'recovery') return show('recovery', 'choose a new password');
   const [signedIn, found] = await Promise.all([refresh(), getSettings().catch(() => null)]);
   if (signedIn && !found) return;                              // local development has no sign-in
-  if (!found) { show('in'); $('siGo').disabled = true; return say('sign-in isn’t switched on for this site yet', true); }
+  if (!found) { show('up'); $('siGo').disabled = $('siSwap').hidden = true; return say('sign-in isn’t switched on for this site yet', true); }
   settings = found;
   for (const [id, name] of Object.entries(PROVIDERS)) {
     if (!settings.providers?.[id]) continue;
@@ -114,6 +114,7 @@ async function start() {
     b.addEventListener('click', () => oauthLogin(id));
     $('siProviders').append(b);
   }
-  if (!signedIn) show('in', problem);
+  // New people create an account first. Invite-only sites, returning people and used links start at sign-in.
+  if (!signedIn) show(settings.disableSignup || problem || localStorage.getItem('member') ? 'in' : 'up', problem);
 }
 start().catch(err => { show('in'); say(err.message, true); });
