@@ -1,12 +1,16 @@
-// Checks the form, stores it as a job, and returns the job id. The page then starts /api/run.
+// Checks the sign-in, the form and the daily limits, stores it as a job, and returns the job id. The page then starts /api/run.
 import type { Config, Context } from "@netlify/functions";
+import { signedInAs, sweepOldUsage, useAnalysis } from "../lib/access.ts";
 import { type Job, jobs, newJobId, sweepOldJobs } from "../lib/jobs.ts";
 
 const MAX_PDF_BYTES = 4 * 1024 * 1024; // Netlify caps a request near 4.5 MB of binary data
 
-const fail = (error: string) => Response.json({ error }, { status: 400 });
+const fail = (error: string, status = 400) => Response.json({ error }, { status });
 
 export default async (req: Request, context: Context) => {
+  const user = await signedInAs(context);
+  if (!user) return fail("sign in to continue", 401);
+
   const form = await req.formData();
   const field = (name: string) => String(form.get(name) ?? "").trim();
   const years = field("years");
@@ -19,6 +23,7 @@ export default async (req: Request, context: Context) => {
     live: field("use_saved") === "false",
     resumeText: field("resume_text"),
     resumePdf: null,
+    slot: "",
   };
   if (!job.role) return fail("add the role you want");
 
@@ -32,9 +37,13 @@ export default async (req: Request, context: Context) => {
   if (!job.resumePdf && !job.resumeText) return fail("add a resume to begin");
   if (job.paste && !job.posting) return fail("paste a job posting");
 
+  const used = await useAnalysis(user.id, context);
+  if ("error" in used) return fail(used.error, 429);
+  job.slot = used.slot;
+
   const id = newJobId();
   await jobs().setJSON(`input/${id}`, job);
-  context.waitUntil(sweepOldJobs());
+  context.waitUntil(Promise.all([sweepOldJobs(), sweepOldUsage()]));
   return Response.json({ id }, { status: 202 });
 };
 

@@ -3,11 +3,12 @@ import { getStore } from "@netlify/blobs";
 export type Job = {
   role: string; city: string; years: number | null; paste: boolean; posting: string;
   live: boolean; resumeText: string; resumePdf: string | null;
+  slot: string; // the daily search this job used
 };
 
 const MAX_AGE_MS = 60 * 60 * 1000;
 
-/** Holds "input/<id>" (deleted when the job starts) and "result/<id>" (deleted once delivered). */
+/** Holds "input/<id>" (deleted when the job starts), "started/<id>" and "result/<id>" (deleted once delivered). */
 export const jobs = () => getStore({ name: "jobs", consistency: "strong" });
 export const samples = () => getStore({ name: "samples", consistency: "strong" });
 

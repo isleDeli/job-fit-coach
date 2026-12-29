@@ -10,11 +10,13 @@
     "@anthropic-ai/sdk": "^1.25.0",
     "@netlify/blobs": "^11.1.15",
     "@netlify/functions": "^7.1.1",
+    "@netlify/identity": "^2.0.1",
     "apify-client": "^3.0.0",
     "cheerio": "^1.2.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
     "typescript": "^7.1.2"
   }
 }

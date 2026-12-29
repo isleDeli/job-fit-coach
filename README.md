@@ -35,9 +35,24 @@ Open the address it prints. Choose **live search** the first time, because there
 
 1. Create a Netlify project from this repo. `netlify.toml` already has the build settings.
 2. Add `ANTHROPIC_API_KEY` and `APIFY_TOKEN` to the project's environment variables.
-3. Deploy again so the functions pick up the keys.
+3. Under **Identity** in the project, choose **Enable Identity**. Until you do, nobody can sign in or run an analysis.
+4. Under Identity's registration settings, choose who can join: **Invite only** (you invite each person) or **Open** (anyone can create an account).
+5. Deploy again so the functions pick up the keys.
 
-Anyone who can open the site spends your Anthropic and Apify credits. There is no sign-in or usage limit in the app, so protect the site or add a limit before you share it.
+Leave email confirmation on, so people can't get extra searches by making up addresses.
+
+## Sign-in and daily limits
+
+Everyone signs in before running an analysis on Netlify. Every analysis spends your Anthropic and Apify credits, so there are two daily limits. To change them, set these environment variables and deploy again:
+
+| Variable | Default | What it limits |
+|---|---|---|
+| `DAILY_LIMIT_PER_PERSON` | 3 | Analyses one person can run in a day |
+| `DAILY_LIMIT_TOTAL` | 25 | Analyses everyone together can run in a day |
+
+Days change at midnight UTC. A failed analysis is given back to the person but still counts toward the total, because it may have cost money. For a firm ceiling, also set spending limits in your Anthropic and Apify accounts.
+
+Netlify Identity doesn't run on your own computer, so `netlify dev` skips sign-in, and it has no limits unless you set the variables. The Python version has neither, so don't put it on a public server as it is.
 
 ## Python version
 
@@ -56,6 +71,7 @@ The last two commands are alternatives; run one of them.
 
 - On Netlify, a resume is deleted from storage when its analysis starts. The report is deleted once the page receives it. Anything left behind is removed by the first new submission made after it is an hour old.
 - The resume goes to Anthropic for the analysis. Claude Opus 5.6 requires 30-day data retention there.
+- Netlify Identity stores account emails and passwords; the app never stores them. The app counts searches by account ID and deletes those counts after the day ends, when the next search is submitted.
 - The name you type stays in the browser.
 - Collected postings are saved for reuse: in Netlify Blobs, or in `data/` for the Python version. Git ignores `data/`.
 
@@ -65,6 +81,8 @@ The last two commands are alternatives; run one of them.
 |---|---|
 | `web/index.html` | The page |
 | `netlify/functions/` | Submit a job, run it in the background, collect the report |
+| `web/auth.js` | The sign-in card |
+| `netlify/lib/access.ts` | Sign-in check and daily limits |
 | `netlify/lib/pipeline.ts` | Scraping, counting and prompts |
 | `pipeline.py` | The same pipeline in Python; keep the prompts in step |
 | `server.py`, `app.py` | FastAPI server and Streamlit screen |

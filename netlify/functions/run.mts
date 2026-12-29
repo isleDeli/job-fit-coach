@@ -1,5 +1,6 @@
 // Background job: collects the postings, runs the analysis and stores the result.
 import type { Config } from "@netlify/functions";
+import { giveBack } from "../lib/access.ts";
 import { type Job, jobs, samples, validJobId } from "../lib/jobs.ts";
 import { analyze, fetchPostings, levelForYears, type Posting, postingFromPaste, preparePostings, slug } from "../lib/pipeline.ts";
 
@@ -38,9 +39,10 @@ export default async (req: Request) => {
   if (!validJobId(id)) return;
   const job = (await jobs().get(`input/${id}`, { type: "json" })) as Job | null;
   if (!job) return; // already started
+  if (!(await jobs().set(`started/${id}`, "", { onlyIfNew: true })).modified) return;
   await jobs().delete(`input/${id}`); // the resume is not kept
 
-  let result: unknown;
+  let result: object;
   try {
     const found = await getPostings(job);
     result = found ? {
@@ -55,6 +57,7 @@ export default async (req: Request) => {
     console.error("Analysis failed:", e);
     result = { error: "the analysis failed" };
   }
+  if ("error" in result) await giveBack(job.slot);
   await jobs().setJSON(`result/${id}`, result);
 };
 

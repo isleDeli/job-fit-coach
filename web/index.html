@@ -114,6 +114,14 @@ body.th-burgundy .hint.err,body.th-green .hint.err{color:#7f1d1d}
 /* intake */
 .intake{left:50%;top:calc(var(--n)*232);width:calc(var(--n)*520);transform:translateX(-50%);padding:calc(var(--n)*30) calc(var(--n)*44) calc(var(--n)*26) calc(var(--n)*56);max-height:calc(100vh - var(--n)*250);overflow-y:auto;scrollbar-width:thin}
 .intake.away{visibility:hidden}
+.field[hidden],.silinks[hidden],.account[hidden]{display:none}
+.account{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:calc(var(--n)*4) calc(var(--n)*14);margin-top:calc(var(--n)*12);font-size:calc(var(--n)*12);color:#444}
+.signin{margin:auto;inset:0;height:fit-content;border:0;width:min(calc(var(--n)*460),calc(100vw - 32px));padding:calc(var(--n)*34) calc(var(--n)*52) calc(var(--n)*30)}
+.signin::backdrop{background:rgba(13,15,14,.62);backdrop-filter:blur(8px)}
+.signin p{min-height:1.4em;margin:calc(var(--n)*12) 0;font-size:calc(var(--n)*13);line-height:1.4;color:#444}
+.signin p.err{color:#b91c1c}
+.signin .go:disabled{opacity:.45;cursor:default}
+.silinks{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--n)*6) calc(var(--n)*18);margin-top:calc(var(--n)*12)}
 .field{display:flex;justify-content:space-between;align-items:flex-end;gap:calc(var(--n)*12);font-size:calc(var(--n)*13);font-weight:700;letter-spacing:.02em;padding:calc(var(--n)*10) 0 calc(var(--n)*5);border-bottom:1.5px dotted #2a2a2a}
 .field>span:first-child{white-space:nowrap}
 .field input{border:0;background:none;outline:none;text-align:right;font-weight:500;font-size:calc(var(--n)*14);color:#222;width:100%;min-width:0}
@@ -231,6 +239,7 @@ body.th-burgundy .hint.err,body.th-green .hint.err{color:#7f1d1d}
     </div>
     <textarea id="posting" rows="4" placeholder="paste the job posting" hidden></textarea>
     <button class="go" type="submit">become them →</button>
+    <div class="account" id="account" hidden><span id="acEmail"></span><span id="acLeft"></span><button type="button" class="linkbtn" id="acOut">sign out</button></div>
   </form>
 
   <div class="ticket caseticket" id="ticket">
@@ -245,6 +254,20 @@ body.th-burgundy .hint.err,body.th-green .hint.err{color:#7f1d1d}
 
   <div class="hint pre idle" id="hint" role="status" aria-live="polite"><span class="line"></span><span id="hintText">tell us who you want to be</span></div>
 </div>
+
+<dialog class="ticket signin" id="signin" aria-labelledby="siTitle">
+  <i class="hole h1"></i><i class="hole h2"></i><i class="hole h3"></i><i class="hole h4"></i>
+  <form id="signinForm">
+    <h2 id="siTitle">SIGN IN</h2>
+    <label class="field" id="siEmail"><span>EMAIL</span><input name="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+    <label class="field" id="siPassword"><span>PASSWORD</span><input name="password" type="password"></label>
+    <p id="siMessage" role="status" aria-live="polite"></p>
+    <button class="go" id="siGo" type="submit">sign in →</button>
+    <div class="silinks" id="siProviders"></div>
+    <div class="silinks"><button type="button" class="linkbtn" id="siSwap">create an account</button><button type="button" class="linkbtn" id="siForgot">forgot password</button></div>
+  </form>
+</dialog>
+<script type="module" src="/auth.js"></script>
 
 <script>
 (() => {
@@ -494,7 +517,8 @@ async function meet() {
   if (pdf) body.append('resume', pdf);
   ctrl = new AbortController();
   const req = requestReport(body, ctrl.signal);
-  req.catch(() => {});     // handled below, once the animation is done
+  req.catch(() => {})      // handled below, once the animation is done
+    .then(() => dispatchEvent(new Event('usagechange')));
 
   // ticket and old hero out
   sway?.cancel();
