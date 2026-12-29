@@ -102,8 +102,8 @@ if report:
     c3.metric("Partial", counts["Partial"])
     c4.metric("Missing", counts["Missing"])
     st.caption(f"Based on {report['postings_analyzed']} postings. "
-               f"Tokens used: {report['usage']['input_tokens']:,} in, "
-               f"{report['usage']['output_tokens']:,} out.")
+               f"Tokens used: {sum(u['input_tokens'] for u in report['usage']):,} in, "
+               f"{sum(u['output_tokens'] for u in report['usage']):,} out.")
 
     st.subheader("Skills employers ask for")
     icon = {"Strong": "🟢 Strong", "Partial": "🟡 Partial", "Missing": "🔴 Missing"}

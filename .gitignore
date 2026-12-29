@@ -6,3 +6,7 @@ __pycache__/
 .context/
 .testmuai/evidence/
 .testmuai/tests/output-*/
+node_modules/
+dist/
+.netlify/
+demo/become-demo.mp4

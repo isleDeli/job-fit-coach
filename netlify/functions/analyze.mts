@@ -1,0 +1,41 @@
+// Checks the form, stores it as a job, and returns the job id. The page then starts /api/run.
+import type { Config, Context } from "@netlify/functions";
+import { type Job, jobs, newJobId, sweepOldJobs } from "../lib/jobs.ts";
+
+const MAX_PDF_BYTES = 4 * 1024 * 1024; // Netlify caps a request near 4.5 MB of binary data
+
+const fail = (error: string) => Response.json({ error }, { status: 400 });
+
+export default async (req: Request, context: Context) => {
+  const form = await req.formData();
+  const field = (name: string) => String(form.get(name) ?? "").trim();
+  const years = field("years");
+  const job: Job = {
+    role: field("role"),
+    city: field("city"),
+    years: /^\d+$/.test(years) ? Number(years) : null,
+    paste: field("mode") === "paste",
+    posting: field("posting"),
+    live: field("use_saved") === "false",
+    resumeText: field("resume_text"),
+    resumePdf: null,
+  };
+  if (!job.role) return fail("add the role you want");
+
+  const resume = form.get("resume");
+  if (resume instanceof File && resume.size) {
+    if (resume.size > MAX_PDF_BYTES) return fail("that PDF is over 4 MB");
+    const bytes = Buffer.from(await resume.arrayBuffer());
+    if (bytes.subarray(0, 4).toString() !== "%PDF") return fail("the resume file isn't a PDF");
+    job.resumePdf = bytes.toString("base64");
+  }
+  if (!job.resumePdf && !job.resumeText) return fail("add a resume to begin");
+  if (job.paste && !job.posting) return fail("paste a job posting");
+
+  const id = newJobId();
+  await jobs().setJSON(`input/${id}`, job);
+  context.waitUntil(sweepOldJobs());
+  return Response.json({ id }, { status: 202 });
+};
+
+export const config: Config = { path: "/api/analyze", method: "POST" };
