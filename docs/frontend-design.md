@@ -216,6 +216,7 @@ Title: `Become — Job Fit Coach`.
 - **All four personas**, matched by "show me as" and role.
 - **Case mode is in.** The postings sheet is out.
 - **Audience: the tool is for its author for now**, so four Black personas is the intended set.
+- **The page loads the `.webp` copies** (added Dec 29, 2026); the `.png` files are the originals.
 - **Every image is local**, in `assets/personas/`: four plates, four cutouts, four laptop photos (`*-case.png`), the badge, and start and end frames for future clips. Nothing loads from Higgsfield.
 - **Level comes from years of experience** and filters the search (see "Level" above).
 - **Server: FastAPI plus one HTML file.** For the first build the page sends one request and gets the whole report back as JSON, with no streamed progress; the badge fills its first rows at once and the rest when the answer arrives. The saved sample is the demo default, with a live search as an option. Streamlit stays untouched as the fallback.

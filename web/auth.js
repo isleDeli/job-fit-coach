@@ -50,6 +50,7 @@ async function refresh() {
   $('acEmail').textContent = s.email || '';
   $('acLeft').textContent = s.left == null ? '' : `${s.left} ${s.left === 1 ? 'search' : 'searches'} left today`;
   $('acOut').hidden = !s.email;
+  $('pvAccount').hidden = !s.email;
   if (s.signedIn) { card.close(); localStorage.setItem('member', '1'); }
   return s.signedIn;
 }
@@ -91,6 +92,36 @@ $('acOut').addEventListener('click', async () => {
   await logout().catch(() => {});
   if (!await refresh()) show('in');
 });
+
+// The privacy note, and deleting an account from it. Deleting takes a second click.
+const privacy = $('privacy'), del = $('pvDelete');
+let armed = false;
+function arm(on, text = '') {
+  armed = on;
+  del.textContent = on ? 'yes, delete my account' : 'delete my account';
+  $('pvMessage').textContent = text;
+}
+document.querySelectorAll('[data-privacy]').forEach(b => b.addEventListener('click', () => { arm(false); privacy.showModal(); privacy.scrollTop = 0; }));
+$('pvClose').addEventListener('click', () => privacy.close());
+del.addEventListener('click', async () => {
+  if (!armed) return arm(true, 'This can’t be undone. Click again to delete it.');
+  del.disabled = true;
+  try {
+    const r = await fetch('/api/delete-account', {method: 'POST', headers: {'x-confirm': 'delete'}});
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'something went wrong, try again');
+    await logout().catch(() => {});
+    localStorage.removeItem('member');
+    privacy.close();
+    account.hidden = $('pvAccount').hidden = true;
+    show('up', 'your account is deleted');
+  } catch (err) {
+    arm(false, err.message);
+  } finally {
+    del.disabled = false;
+  }
+});
+privacy.addEventListener('keydown', e => e.stopPropagation());
+
 card.addEventListener('cancel', e => e.preventDefault());                          // Escape doesn't skip sign-in
 ['keydown', 'wheel'].forEach(t => card.addEventListener(t, e => e.stopPropagation())); // the page behind stays still
 

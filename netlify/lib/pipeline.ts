@@ -2,7 +2,7 @@
 // Flow: fetchPostings -> preparePostings -> analyze.
 import Anthropic from "@anthropic-ai/sdk";
 import { ApifyClient } from "apify-client";
-import * as cheerio from "cheerio";
+import { Parser } from "htmlparser2";
 
 const ACTOR_ID = "valig/linkedin-jobs-scraper";
 export const MODEL = "claude-opus-5-6"; // grades the resume and writes the projects
@@ -49,14 +49,25 @@ export async function fetchPostings(role: string, location: string, level: strin
 
 /** Converts descriptionHtml to text, keeping headings and list items on their own lines. */
 export function htmlToText(html: string): string {
-  const $ = cheerio.load(html);
-  $("br").replaceWith("\n");
-  $("li").each((_, el) => { $(el).prepend("\n- ").append("\n"); });
-  $("p,div,ul,ol,h1,h2,h3,h4,strong,b").each((_, el) => {
-    if ($(el).is("strong,b") && $(el).parent().is("li")) return;
-    $(el).before("\n").after("\n");
+  const blocks = new Set(["p", "div", "ul", "ol", "h1", "h2", "h3", "h4", "strong", "b"]);
+  const open: string[] = []; // the text to add when each open tag closes
+  const parents: string[] = [];
+  let text = "";
+  const parser = new Parser({
+    onopentagname(name) {
+      const inline = (name === "strong" || name === "b") && parents.at(-1) === "li";
+      const block = blocks.has(name) && !inline;
+      if (name === "br") text += "\n";
+      else if (name === "li") text += "\n- ";
+      else if (block) text += "\n";
+      parents.push(name);
+      open.push(name === "li" || block ? "\n" : "");
+    },
+    ontext(data) { text += data; },
+    onclosetag() { parents.pop(); text += open.pop() ?? ""; },
   });
-  return $("body").text().split(/\r?\n/).map((l) => l.replace(/[ \t]+/g, " ").trim())
+  parser.end(html);
+  return text.split(/\r?\n/).map((l) => l.replace(/[ \t]+/g, " ").trim())
     .join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 

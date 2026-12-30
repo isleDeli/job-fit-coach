@@ -29,7 +29,7 @@ npm run build
 npx netlify-cli dev --offline --dir dist
 ```
 
-Open the address it prints. Choose **live search** the first time, because there are no saved postings yet. `demo/sample_resume.pdf` is a fictional resume you can try.
+Open the address it prints. **Live search** is the default. **Saved sample** reuses postings from an earlier search, so it needs one live search first. `demo/sample_resume.pdf` is a fictional resume you can try.
 
 ## Sign-in and daily limits
 
@@ -64,6 +64,7 @@ The last two commands are alternatives; run one of them.
 - On Netlify, a resume is deleted from storage when its analysis starts. The report is deleted once the page receives it. Anything left behind is removed by the first new submission made after it is an hour old.
 - The resume goes to Anthropic for the analysis. Claude Opus 5.6 requires 30-day data retention there.
 - Netlify Identity stores account emails and passwords; the app never stores them. The app counts searches by account ID and deletes those counts after the day ends, when the next search is submitted.
+- The page has a privacy note, where people can also delete their account.
 - The name you type stays in the browser.
 - Collected postings are saved for reuse: in Netlify Blobs, or in `data/` for the Python version. Git ignores `data/`.
 
@@ -73,7 +74,7 @@ The last two commands are alternatives; run one of them.
 |---|---|
 | `web/index.html` | The page |
 | `netlify/functions/` | Submit a job, run it in the background, collect the report |
-| `web/auth.js` | The sign-in card |
+| `web/auth.js` | The sign-in card, the privacy note and account deletion |
 | `netlify/lib/access.ts` | Sign-in check and daily limits |
 | `netlify/lib/size.ts` | Size limits for each search |
 | `netlify/lib/pipeline.ts` | Scraping, counting and prompts |

@@ -134,6 +134,9 @@ button,input,textarea{font:inherit;color:inherit}
 .signin::backdrop{background:rgba(13,15,14,.62);backdrop-filter:blur(8px)}
 .signin p{min-height:1.4em;margin:calc(var(--n)*12) 0;font-size:calc(var(--n)*13);line-height:1.4;color:#444}
 .signin p.err{color:#b91c1c}
+.privacy p{color:#333}
+.privacy a{color:inherit}
+#pvMessage{text-align:center;margin-bottom:0}
 .signin .go:disabled{opacity:.45;cursor:default}
 .silinks{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--n)*6) calc(var(--n)*18);margin-top:calc(var(--n)*12)}
 .field{display:flex;justify-content:space-between;align-items:flex-end;gap:calc(var(--n)*12);font-size:calc(var(--n)*13);font-weight:700;letter-spacing:.02em;padding:calc(var(--n)*10) 0 calc(var(--n)*5);border-bottom:1.5px dotted #2a2a2a}
@@ -258,7 +261,7 @@ body.phone{overscroll-behavior:none}
     <div class="script pre" id="script">do you want to be</div>
   </div>
   <div class="badge pre" id="badge">
-    <img src="/assets/personas/badge.png" alt="">
+    <img src="/assets/personas/badge.webp" alt="">
     <div class="card" id="card"></div>
     <div class="hit" id="hit"></div>
   </div>
@@ -300,13 +303,13 @@ body.phone{overscroll-behavior:none}
     <div class="opt">
       <label><input type="checkbox" id="onePosting"> use one posting instead</label>
       <span class="seg" id="marketSeg" role="radiogroup" aria-label="Postings">
-        <label><input type="radio" name="market" value="saved" checked><span>saved sample</span></label>
-        <label><input type="radio" name="market" value="live"><span>live search</span></label>
+        <label><input type="radio" name="market" value="live" checked><span>live search</span></label>
+        <label><input type="radio" name="market" value="saved"><span>saved sample</span></label>
       </span>
     </div>
     <textarea id="posting" rows="4" placeholder="paste the job posting" hidden></textarea>
     <button class="go" type="submit">become them →</button>
-    <div class="account" id="account" hidden><span id="acEmail"></span><span id="acLeft"></span><button type="button" class="linkbtn" id="acOut">sign out</button></div>
+    <div class="account" id="account" hidden><span id="acEmail"></span><span id="acLeft"></span><button type="button" class="linkbtn" id="acOut">sign out</button><button type="button" class="linkbtn" data-privacy>privacy</button></div>
   </form>
 
   <div class="ticket caseticket" id="ticket">
@@ -331,8 +334,21 @@ body.phone{overscroll-behavior:none}
     <p id="siMessage" role="status" aria-live="polite"></p>
     <button class="go" id="siGo" type="submit">create account →</button>
     <div class="silinks" id="siProviders"></div>
-    <div class="silinks"><button type="button" class="linkbtn" id="siSwap">have an account? sign in</button><button type="button" class="linkbtn" id="siForgot">forgot password</button></div>
+    <div class="silinks"><button type="button" class="linkbtn" id="siSwap">have an account? sign in</button><button type="button" class="linkbtn" id="siForgot">forgot password</button><button type="button" class="linkbtn" data-privacy>privacy</button></div>
   </form>
+</dialog>
+<dialog class="ticket signin privacy" id="privacy" aria-labelledby="pvTitle">
+  <i class="hole h1"></i><i class="hole h2"></i><i class="hole h3"></i><i class="hole h4"></i>
+  <h2 id="pvTitle">PRIVACY</h2>
+  <p><b>Your resume</b> is sent to Anthropic, whose AI reads it to write your report. Anthropic keeps it for up to 30 days. This site deletes its own copy when the analysis starts, and deletes the report once your page has it. If you leave before then, both are cleared later, when someone runs a new search.</p>
+  <p><b>Your search:</b> the role and city go to Apify, which collects the job postings. The postings are kept and reused for other people’s searches, with nothing that links them to you. A posting you paste goes to Anthropic too, and isn’t kept here.</p>
+  <p><b>Your account:</b> Netlify, which hosts this site, stores your email and password. The site counts your searches each day to apply the daily limit. The first name you type never leaves your browser.</p>
+  <p><b>No ads or tracking.</b> Your details aren’t sold. The fonts load from Google.</p>
+  <p><b>Tip:</b> remove your home address and phone number from your resume first. The report doesn’t need them.</p>
+  <p>Questions? <a href="https://github.com/isleDeli/job-fit-coach/issues" target="_blank" rel="noopener">Ask on GitHub</a>. That page is public, so leave out personal details.</p>
+  <button class="go" id="pvClose" type="button">close</button>
+  <div class="silinks" id="pvAccount" hidden><button type="button" class="linkbtn" id="pvDelete">delete my account</button></div>
+  <p id="pvMessage" role="status" aria-live="polite"></p>
 </dialog>
 <script type="module" src="/auth.js"></script>
 
@@ -415,7 +431,7 @@ function setLayout() {
   const home = phone ? document.querySelector('.ui') : frame;
   home.append(badge, screen);
   if (phone) sway?.cancel();
-  else if (current) loadImg(caseplate, A + current.p.file + '-case.png');
+  else if (current) loadImg(caseplate, A + current.p.file + '-case.webp');
 }
 function pose(m) {
   if (phone) {      // frame the person: about 620 units wide, centred on x = 800
@@ -507,7 +523,7 @@ function fillCard(p, f) {
   rows.push(['TOP SKILL', 'reading…', 'wait']);
   rows.push(['YOU', '…', 'wait']);
   card.innerHTML = `<h4>FUTURE <br>YOU</h4><div class="yr">2026</div><div class="role">${esc(f.title.toUpperCase())}</div>
-    <div class="ph" style="background-image:url('${A}${p.file}-cut.png');background-position:${p.ph[0]}px ${p.ph[1]}px"></div>
+    <div class="ph" style="background-image:url('${A}${p.file}-cut.webp');background-position:${p.ph[0]}px ${p.ph[1]}px"></div>
     ${rows.map(([l, v, c]) => `<div class="row ${c || ''}" data-k="${l}"><span>${l}</span><b>${esc(v)}</b></div>`).join('')}`;
 }
 function setRow(k, v, cls) {
@@ -649,7 +665,7 @@ async function meet() {
     anim(badge, [{opacity: 1, transform: 'rotate(0)'}, {opacity: 0, transform: 'translateY(-110%) rotate(-6deg)'}], {duration: 380, easing: OUT}),
   ];
   const imgs = Promise.race([Promise.all([
-    loadImg(plate, A + p.file + '-plate.png'), loadImg(cut, A + p.file + '-cut.png'), phone || loadImg(caseplate, A + p.file + '-case.png'),
+    loadImg(plate, A + p.file + '-plate.webp'), loadImg(cut, A + p.file + '-cut.webp'), phone || loadImg(caseplate, A + p.file + '-case.webp'),
   ]), sleep(2500)]);
   await Promise.all(outs.map(done));
   intake.classList.add('away');
