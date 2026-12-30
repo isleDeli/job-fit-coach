@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <title>Become — Job Fit Coach</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,6 +29,7 @@ html,body{height:100%;overflow:hidden}
 body{background:var(--stage-900);font-family:"Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased;color:var(--ink)}
 button,input,textarea{font:inherit;color:inherit}
 .stage{position:fixed;inset:0;background:var(--stage-grad)}
+.scene{position:fixed;inset:0;overflow:hidden}   /* without this, phones widen the page to fit the frame */
 
 /* ---------- scene frame: 1440x810 units ---------- */
 .frame{position:absolute;left:0;top:0;width:1440px;height:810px;transform-origin:0 0}
@@ -84,7 +85,7 @@ button,input,textarea{font:inherit;color:inherit}
 .bullet b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--strong);margin-bottom:4px}
 
 /* ---------- viewport UI (n units) ---------- */
-.ui{position:fixed;inset:0;z-index:20;pointer-events:none}
+.ui{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden}
 .ui button,.ui a,.ui form{pointer-events:auto}
 .js .pre{opacity:0}
 .tag{position:absolute;top:calc(var(--n)*7);height:calc(var(--n)*37);padding:0 calc(var(--n)*18);display:flex;align-items:center;white-space:nowrap;background:#fff;color:var(--ink);border:0;cursor:pointer;font-weight:650;font-size:calc(var(--n)*16.5);letter-spacing:-.02em;text-decoration:none;
@@ -184,12 +185,64 @@ button,input,textarea{font:inherit;color:inherit}
 
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
+/* ---------- phones and portrait tablets: place() sets .phone and moves the badge and the screen into .ui ---------- */
+body.phone{overscroll-behavior:none}
+.phone .stage{background:var(--stage-grad) 0 100%/100% calc(100% - var(--sky,0px)) no-repeat var(--stage-900)}
+.phone .plate{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 74%,transparent 96%);mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 74%,transparent 96%)}
+.phone .cut{-webkit-mask-image:linear-gradient(180deg,#000 74%,transparent 96%);mask-image:linear-gradient(180deg,#000 74%,transparent 96%)}
+.phone .caseplate,.phone .t3,.phone .logo,.phone .badge>img,.phone .hit,.phone .desc .k,.phone .desc p,.phone .nav-case br{display:none}
+.phone .tag{height:calc(var(--n)*40);padding:0 calc(var(--n)*12);font-size:calc(var(--n)*14.5)}
+.phone .t1{left:calc(var(--n)*12)}.phone .t2{left:calc(var(--n)*130)}.phone .t4{right:calc(var(--n)*12)}
+.phone .hole{width:calc(var(--n)*11);height:calc(var(--n)*11)}
+.phone .h1,.phone .h3{left:calc(var(--n)*8)}.phone .h2,.phone .h4{right:calc(var(--n)*8)}.phone .h1,.phone .h2{top:calc(var(--n)*8)}.phone .h3,.phone .h4{bottom:calc(var(--n)*8)}
+.phone .intake{top:auto;bottom:calc(var(--n)*82);width:min(calc(100vw - 24px),calc(var(--n)*460));max-height:calc(100% - var(--n)*140);padding:calc(var(--n)*22) calc(var(--n)*24) calc(var(--n)*20)}
+.phone .intake .field{flex-wrap:wrap;row-gap:calc(var(--n)*4)}
+.phone .intake label.field{flex-wrap:nowrap}
+.phone .field input,.phone .intake textarea{font-size:max(16px,calc(var(--n)*16))}
+.phone .yrs input{width:calc(var(--n)*50)}
+.phone .opt{flex-wrap:wrap;gap:calc(var(--n)*8)}
+.phone .seg span,.phone .opt .seg span{padding:calc(var(--n)*6) calc(var(--n)*9)}
+.phone .linkbtn{padding:calc(var(--n)*6) 0}
+.phone .badge{left:12px;right:12px;top:auto;bottom:calc(var(--n)*86);width:auto;max-width:480px;height:auto;margin:auto;transform-origin:50% 0}
+.phone .badge:has(.card:empty){visibility:hidden}
+.phone .card{position:relative;left:auto;top:auto;width:auto;height:auto;padding:14px 16px 14px 122px;background:#fff;border-radius:6px;box-shadow:0 14px 36px rgba(0,0,0,.3)}
+.phone .card h4{font-size:22px}.phone .card h4 br{display:none}
+.phone .card .yr{top:19px}
+.phone .card .role{margin-top:7px;font-size:12px}
+.phone .card .ph{position:absolute;left:16px;top:16px;margin:0}
+.phone .card .row{font-size:12px;padding:4px 0 2px}
+.phone .hint.tap{pointer-events:auto;cursor:pointer}
+.phone .caseticket{left:12px;right:12px;top:calc(var(--n)*58);width:auto;min-height:0;padding:calc(var(--n)*14) calc(var(--n)*26) calc(var(--n)*12)}
+.phone .caseticket .rows{display:flex;flex-wrap:wrap;gap:calc(var(--n)*2) calc(var(--n)*14);margin-top:calc(var(--n)*6)}
+.phone .caseticket .r{border:0;padding:0;text-align:left}
+.phone .screen{left:12px;right:12px;top:calc(var(--n)*160);bottom:calc(var(--n)*76);width:auto;height:auto;border-radius:8px;pointer-events:auto;cursor:auto}
+.phone .sc-body{padding:22px 18px 28px;overscroll-behavior:contain}
+.phone .big{font-size:76px}.phone .big small{font-size:17px}
+.phone .skills{gap:16px}
+.phone .sk{grid-template-columns:1fr auto;gap:7px 12px;font-size:16px}
+.phone .sk b{white-space:normal;line-height:1.25}
+.phone .sk .bar{grid-column:1/-1;grid-row:2}
+.phone .ev{margin:-8px 0 0;font-size:13px;color:#a1a1aa}
+.phone .proj h3{font-size:25px}
+.phone .proj p,.phone .ms div{font-size:16px}
+.phone .bullet{font-size:15px}
+.phone .nav-case{flex-direction:row;font-size:calc(var(--n)*13.5);bottom:calc(var(--n)*13)}
+.phone .nav-case.prev{left:12px}.phone .nav-case.next{right:12px;flex-direction:row-reverse}
+.phone .desc{left:0;top:auto;bottom:calc(var(--n)*30);width:100%;text-align:center}
+.phone .desc .num{margin:0;color:var(--nav-ink)}
+@media (orientation:landscape){
+  .phone .badge{left:auto;width:380px}
+  .phone .caseticket{width:min(300px,34vw);right:auto}
+  .phone .screen{left:calc(min(300px,34vw) + 24px);top:calc(var(--n)*58)}
+}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="stage"></div>
 
+<div class="scene">
 <div class="frame" id="frame">
   <div class="herolayer" id="hero">
     <img class="plate" id="plate" alt="">
@@ -214,6 +267,7 @@ button,input,textarea{font:inherit;color:inherit}
     <div class="sc-body" id="scBody"></div>
     <div class="flash" id="flash"></div>
   </div>
+</div>
 </div>
 
 <div class="ui">
@@ -346,8 +400,34 @@ let busy = false, ready = false, mode = 'hero';
 let sway = null, current = null, report = null, cases = [], idx = 0, ctrl = null;
 
 /* ---------- frame placement (brief section 7, desktop) ---------- */
+const vw = () => document.documentElement.clientWidth, vh = () => document.documentElement.clientHeight;
+const PHONE = matchMedia('(max-width:760px),(max-aspect-ratio:1/1),(max-height:500px)');
+let phone = false;
+const unit = () => {
+  const w = vw() / 390, h = vh() / 760;
+  return phone ? Math.min(1.6, Math.max(Math.min(w, 1), Math.min(w, h))) : Math.min(vw() / 1440, vh() / 900);
+};
+// Phones: the badge becomes a card and the report a full panel, so both leave the scaled scene.
+function setLayout() {
+  if (phone === PHONE.matches) return;
+  phone = PHONE.matches;
+  document.body.classList.toggle('phone', phone);
+  const home = phone ? document.querySelector('.ui') : frame;
+  home.append(badge, screen);
+  if (phone) sway?.cancel();
+  else if (current) loadImg(caseplate, A + current.p.file + '-case.png');
+}
 function pose(m) {
-  const W = innerWidth, H = innerHeight, cover = Math.max(W / 1440, H / 810), u = Math.min(W / 1440, H / 900);
+  if (phone) {      // frame the person: about 620 units wide, centred on x = 800
+    const W = vw(), H = vh(), n = unit(), s = Math.max(W / 1440, Math.min(W / 620, H / 900));
+    if (W > H) {      // sideways: the person on the left, the card on the right
+      const k = 1.45 * W / 1440;
+      return {s: k, x: W - 1440 * k, y: 50 * n, cover: k};
+    }
+    const y = Math.max(50 * n, Math.min(210 * n, H - 280 * n - 510 * s));
+    return {s, x: Math.min(0, Math.max(W - 1440 * s, W / 2 - 800 * s)), y, cover: s};
+  }
+  const W = vw(), H = vh(), cover = Math.max(W / 1440, H / 810), u = Math.min(W / 1440, H / 900);
   let s, x, y;
   if (m === 'hero') { s = cover; x = (W - 1440 * s) / 2; y = 0; }
   else {
@@ -359,10 +439,22 @@ function pose(m) {
   return {s, x, y, cover};
 }
 function fitHero(p) {
-  const W = innerWidth, H = innerHeight;
+  const W = vw(), H = vh();
   const vl = Math.max(0, -p.x / p.s), vr = Math.min(1440, (W - p.x) / p.s), pad = 18 / p.s;
   wm.style.left = (vl + .6 * pad) + 'px';
   wm.style.width = (vr - vl - 1.2 * pad) + 'px';
+  script.style.fontSize = '';
+  if (phone) {
+    const top = (54 * unit() - p.y) / p.s, room = vr - vl - 4 * pad;
+    wm.style.top = top + 'px';
+    script.style.top = top + 170 + 'px';
+    script.style.left = (vl + 2 * pad) + 'px';
+    if (script.offsetWidth > room) script.style.fontSize = 82 * room / script.offsetWidth + 'px';
+    badge.style.left = badge.style.top = '';
+    document.documentElement.style.setProperty('--sky', Math.max(0, p.y - 73 * p.s) + 'px');
+    return;
+  }
+  wm.style.top = script.style.top = '';
   badge.style.left = Math.min(986, vr - pad - 417) + 'px';
   const vb = Math.min(810, (H - p.y) / p.s);
   badge.style.top = Math.min(-165, vb - 56 / p.s - 935) + 'px';
@@ -370,11 +462,12 @@ function fitHero(p) {
 }
 function place(m) {
   mode = m;
+  setLayout();
   const p = pose(m);
   frame.style.transform = `translate(${p.x}px,${p.y}px) scale(${p.s})`;
   frame.classList.toggle('shrunk', m === 'case' && p.s < p.cover - 1e-3);
   fitHero(pose('hero'));
-  document.documentElement.style.setProperty('--n', Math.min(innerWidth / 1440, innerHeight / 900) + 'px');
+  document.documentElement.style.setProperty('--n', unit() + 'px');
 }
 addEventListener('resize', () => { frame.classList.remove('glide'); place(mode); fitTitle(); });
 
@@ -383,6 +476,7 @@ let hintTimer, searchStart = 0;
 function setHint(text, kind) {
   hintText.textContent = text;
   hint.classList.toggle('load', kind === 'load');
+  hint.classList.toggle('tap', kind === 'go');
   clearInterval(hintTimer);
   $('hintSecs').textContent = '';
   if (kind === 'load') {
@@ -395,7 +489,7 @@ function setHint(text, kind) {
 
 /* ---------- badge ---------- */
 function startSway() {
-  if (RM) return;
+  if (RM || phone) return;
   sway?.cancel();
   sway = badge.animate([{transform: 'rotate(-1.1deg)'}, {transform: 'rotate(1.1deg)'}],
     {duration: 3200, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out'});
@@ -412,7 +506,7 @@ function fillCard(p, f) {
   rows.push(['MARKET', 'collecting…', 'wait']);
   rows.push(['TOP SKILL', 'reading…', 'wait']);
   rows.push(['YOU', '…', 'wait']);
-  card.innerHTML = `<h4>FUTURE<br>YOU</h4><div class="yr">2026</div><div class="role">${esc(f.title.toUpperCase())}</div>
+  card.innerHTML = `<h4>FUTURE <br>YOU</h4><div class="yr">2026</div><div class="role">${esc(f.title.toUpperCase())}</div>
     <div class="ph" style="background-image:url('${A}${p.file}-cut.png');background-position:${p.ph[0]}px ${p.ph[1]}px"></div>
     ${rows.map(([l, v, c]) => `<div class="row ${c || ''}" data-k="${l}"><span>${l}</span><b>${esc(v)}</b></div>`).join('')}`;
 }
@@ -555,7 +649,7 @@ async function meet() {
     anim(badge, [{opacity: 1, transform: 'rotate(0)'}, {opacity: 0, transform: 'translateY(-110%) rotate(-6deg)'}], {duration: 380, easing: OUT}),
   ];
   const imgs = Promise.race([Promise.all([
-    loadImg(plate, A + p.file + '-plate.png'), loadImg(cut, A + p.file + '-cut.png'), loadImg(caseplate, A + p.file + '-case.png'),
+    loadImg(plate, A + p.file + '-plate.png'), loadImg(cut, A + p.file + '-cut.png'), phone || loadImg(caseplate, A + p.file + '-case.png'),
   ]), sleep(2500)]);
   await Promise.all(outs.map(done));
   intake.classList.add('away');
@@ -594,7 +688,8 @@ async function meet() {
     await sleep(250);
     setRow('YOU', `${res.report.fit_score}% THERE`, 'hot');
     ready = true; tPath.setAttribute('aria-disabled', 'false');
-    setHint(res.source === 'sample-other' ? 'scroll into your path · from a saved sample of another search' : 'scroll into your path');
+    const how = phone ? 'tap here to see your path' : 'scroll into your path';
+    setHint(res.source === 'sample-other' ? how + ' · from a saved sample of another search' : how, 'go');
   } catch (err) {
     if (err.name === 'AbortError') return;
     ['MARKET', 'TOP SKILL', 'YOU'].forEach(k => setRow(k, '—'));
@@ -640,9 +735,10 @@ function buildCases(res) {
 
 function fitTitle() {
   const h = $('tkTitle'), n = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--n')) || 1;
-  let size = 50;
+  let size = phone ? 32 : 50;
+  const min = phone ? 18 : 24;
   h.style.fontSize = size * n + 'px';
-  while (h.scrollWidth > h.clientWidth && size > 24) { size -= 2; h.style.fontSize = size * n + 'px'; }
+  while (h.scrollWidth > h.clientWidth && size > min) { size -= 2; h.style.fontSize = size * n + 'px'; }
 }
 function fillCase(i) {
   const c = cases[i];
@@ -793,8 +889,10 @@ addEventListener('touchend', e => {
   if (ty === null || state === 'intake') return;
   const dy = ty - e.changedTouches[0].clientY, dx = tx - e.changedTouches[0].clientX; ty = null;
   if (Math.max(Math.abs(dx), Math.abs(dy)) < 40) return;
-  if (Math.abs(dy) >= Math.abs(dx)) dy > 0 ? down() : up();
-  else if (state === 'case') dx > 0 ? nextCase() : prevCase();
+  if (Math.abs(dy) >= Math.abs(dx)) {
+    if (state === 'case' && e.target.closest?.('.screen')) return;     // that was scrolling the report
+    dy > 0 ? down() : up();
+  } else if (state === 'case') dx > 0 ? nextCase() : prevCase();
 });
 addEventListener('keydown', e => {
   if (typing(e) || state === 'intake') return;
@@ -805,7 +903,8 @@ addEventListener('keydown', e => {
   else if (state === 'case' && k === 'ArrowLeft') prevCase();
   else if (state === 'case' && k === 'Escape') toHero();
 });
-screen.addEventListener('click', () => { if (state === 'case' && !String(getSelection())) nextCase(); });
+screen.addEventListener('click', () => { if (!phone && state === 'case' && !String(getSelection())) nextCase(); });
+hint.addEventListener('click', () => { if (hint.classList.contains('tap')) toCase(); });
 nextB.addEventListener('click', nextCase);
 prevB.addEventListener('click', prevCase);
 logo.addEventListener('click', toHero);

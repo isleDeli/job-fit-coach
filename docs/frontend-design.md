@@ -1,6 +1,6 @@
 # Front end design: "Become them"
 
-Dec 5, 2026 · first build done: `web/index.html` and `server.py` (desktop only)
+Dec 5, 2026 · first build done: `web/index.html` and `server.py` (desktop only) · Dec 29, 2026: phone layout added
 
 ## The idea in one line
 
@@ -211,7 +211,7 @@ Title: `Become — Job Fit Coach`.
 
 ## Decisions for the first build (Dec 5, 2026)
 
-- **Desktop only.** No phone or tablet layout yet.
+- **Desktop only.** No phone or tablet layout yet. (Added Dec 29, 2026: on phones and portrait tablets the badge becomes a card and the laptop screen becomes a full panel. See `.phone` in `web/index.html`.)
 - **The dive is the code zoom.** Video clips come after the hackathon.
 - **All four personas**, matched by "show me as" and role.
 - **Case mode is in.** The postings sheet is out.
