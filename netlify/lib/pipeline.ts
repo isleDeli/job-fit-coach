@@ -5,7 +5,7 @@ import { ApifyClient } from "apify-client";
 import * as cheerio from "cheerio";
 
 const ACTOR_ID = "valig/linkedin-jobs-scraper";
-const MODEL = "claude-opus-5-6"; // grades the resume and writes the projects
+export const MODEL = "claude-opus-5-6"; // grades the resume and writes the projects
 const READER_MODEL = "claude-haiku-5-5"; // reads the postings
 const MIN_DESCRIPTION_CHARS = 200;
 

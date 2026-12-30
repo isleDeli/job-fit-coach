@@ -500,12 +500,16 @@ async function requestReport(body, signal) {
   throw new Error('the analysis took too long');
 }
 
+const MAX_TEXT = 20000;     // keep in step with netlify/lib/size.ts
+
 async function meet() {
   if (busy) return;
   const f = readForm();
   if (!f.role) { setHint('add the role you want', 'err'); form.role.focus(); return; }
   if (!pdf && !f.resumeText) { setHint('add a resume to begin', 'err'); dropEl.focus(); return; }
   if (f.paste && !f.posting) { setHint('paste a job posting', 'err'); postingTA.focus(); return; }
+  if (f.resumeText.length > MAX_TEXT) { setHint('your resume is too long, make it smaller: 20,000 characters at most', 'err'); resumeText.focus(); return; }
+  if (f.paste && f.posting.length > MAX_TEXT) { setHint('the job posting is too long, make it smaller: 20,000 characters at most', 'err'); postingTA.focus(); return; }
 
   busy = true; document.body.classList.add('busy');
   ready = false; report = null; tPath.setAttribute('aria-disabled', 'true');
