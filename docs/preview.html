@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Become — Design Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100..900&family=Caveat+Brush&family=Anton&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0d0f0e;--strong:#d9f99d;--partial:#fde68a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0e0e10;color:#e8e8ea;font-family:"Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding:40px 16px 80px}
+.wrap{max-width:1200px;margin:0 auto}
+header h1{font-weight:900;font-size:clamp(32px,5vw,56px);letter-spacing:-.03em}
+header p{color:#a1a1aa;max-width:720px;margin-top:10px;line-height:1.5}
+.note{margin-top:18px;padding:12px 16px;border-left:3px solid var(--partial);background:#1a1a1d;color:#e4e4e7;font-size:14px;line-height:1.5;max-width:760px}
+h2.sec{margin:56px 0 6px;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#a1a1aa;font-weight:700}
+h3{font-size:22px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
+.cap{color:#a1a1aa;font-size:14px;line-height:1.5;margin:4px 0 14px;max-width:760px}
+
+/* persona sheet */
+.personas{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;margin-top:16px}
+.pcard{background:#17171a;border-radius:10px;overflow:hidden}
+.pcard .hero{aspect-ratio:3/2;background-size:cover;background-position:center}
+.pcard .body{padding:16px 18px 18px}
+.pcard .tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.pill{font-size:11px;font-weight:700;letter-spacing:.06em;padding:4px 8px;border-radius:99px;background:#26262a;color:#d4d4d8}
+.pill.warn{background:#3b2f10;color:var(--partial)}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.strip div{aspect-ratio:1;border-radius:6px;background:#26262a center/contain no-repeat}
+.strip span{display:block;font-size:11px;color:#a1a1aa;margin-top:4px;text-align:center}
+.sw{display:flex;gap:6px;margin-top:12px}
+.sw i{width:28px;height:28px;border-radius:6px;display:block}
+
+/* mock frame: 1440x810 units scaled with container query units */
+.mock{position:relative;aspect-ratio:16/9;container-type:inline-size;overflow:hidden;border-radius:10px;margin-top:6px}
+.mock{--u:calc(100cqw/1440)}
+.mock .bg{position:absolute;inset:0}
+.charcoal .bg{background:linear-gradient(180deg,#151516 0%,#413f43 33%,#77757b 55%,#aba6af 78%,#c6c2ca 100%)}
+.green .bg{background:linear-gradient(180deg,#0c3523 0%,#14503a 45%,#9fd8bf 100%)}
+.marigold .bg{background:linear-gradient(180deg,#be8e2a 0%,#deb142 33%,#f0cc66 55%,#f9e6ab 78%,#f9ecc7 100%)}
+.burgundy .bg{background:linear-gradient(180deg,#4f0f1a 0%,#852831 33%,#b45355 55%,#daa493 78%,#ead3c1 100%)}
+.marigold .hint.dark{color:#4a3206}
+.abs{position:absolute}
+.plate,.cut{left:0;top:calc(var(--u)*-73.125);width:calc(var(--u)*1440);height:calc(var(--u)*956.25)}
+.caseplate{left:0;top:calc(var(--u)*-105.47);width:calc(var(--u)*1440);height:calc(var(--u)*956.25)}
+.wm{left:calc(var(--u)*24);top:0;width:calc(var(--u)*1392);height:calc(var(--u)*260);overflow:visible;z-index:3}
+.cut{z-index:4}
+.script{font-family:"Caveat Brush",cursive;font-size:calc(var(--u)*82);line-height:1;color:#fff;letter-spacing:-.5px;transform:rotate(-8deg);transform-origin:0 50%;text-shadow:0 2px 14px rgba(0,0,0,.18);top:calc(var(--u)*148);left:calc(var(--u)*110);z-index:6;white-space:nowrap}
+.badge{left:calc(var(--u)*986);top:calc(var(--u)*-165);width:calc(var(--u)*582);height:calc(var(--u)*1030);z-index:5;transform:rotate(-1deg);transform-origin:calc(var(--u)*288) 0}
+.badge img{width:100%;height:100%;display:block}
+.card{position:absolute;left:calc(var(--u)*172);top:calc(var(--u)*536);width:calc(var(--u)*238);height:calc(var(--u)*392);padding:calc(var(--u)*20) calc(var(--u)*16) 0;color:#141615}
+.card h4{font-size:calc(var(--u)*30);line-height:.95;font-weight:800;letter-spacing:-.5px}
+.card .yr{position:absolute;right:calc(var(--u)*16);top:calc(var(--u)*62);font-size:calc(var(--u)*11);font-weight:700}
+.card .role{margin-top:calc(var(--u)*12);padding-top:calc(var(--u)*5);border-top:1px solid #222;font-size:calc(var(--u)*9.5);font-weight:700;letter-spacing:.2px}
+.card .ph{width:calc(var(--u)*92);height:calc(var(--u)*112);margin:calc(var(--u)*12) auto;border-radius:calc(var(--u)*6);background:#dfe4e1 no-repeat;background-size:calc(var(--u)*471) calc(var(--u)*313)}
+.card .row{display:flex;justify-content:space-between;align-items:flex-end;font-size:calc(var(--u)*9);font-weight:700;padding:calc(var(--u)*6) 0 calc(var(--u)*3);border-bottom:1.5px dotted #333}
+.card .row b{font-weight:600}
+.card .row.wait b{color:#9a9a9a;font-weight:500}
+.card .row.hot b{background:var(--strong);padding:0 3px}
+.tagbar{position:absolute;inset:0 0 auto 0;z-index:20;pointer-events:none}
+.tag{position:absolute;top:calc(var(--u)*10);background:#fff;color:var(--ink);font-weight:650;font-size:calc(var(--u)*16.5);letter-spacing:-.02em;height:calc(var(--u)*37);padding:0 calc(var(--u)*18);display:flex;align-items:center;white-space:nowrap;box-shadow:0 calc(var(--u)*3) 0 rgba(0,0,0,.18),0 calc(var(--u)*6) calc(var(--u)*14) rgba(0,0,0,.18)}
+.tag.off{opacity:.5}
+.hint{position:absolute;left:50%;bottom:calc(var(--u)*22);transform:translateX(-50%);z-index:20;font-size:calc(var(--u)*12);letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:#fff;opacity:.9;display:flex;align-items:center;gap:calc(var(--u)*10)}
+.hint.dark{color:var(--ink)}
+.hint i{width:1.5px;height:calc(var(--u)*22);background:currentColor;opacity:.4;display:block}
+
+/* intake ticket */
+.ticket{background:#fff;color:var(--ink);border-radius:calc(var(--u)*3);box-shadow:0 calc(var(--u)*18) calc(var(--u)*40) rgba(0,0,0,.28);position:absolute;z-index:10}
+.ticket .hole{position:absolute;width:calc(var(--u)*21);height:calc(var(--u)*21);border-radius:50%;box-shadow:inset 0 calc(var(--u)*2) calc(var(--u)*3) rgba(0,0,0,.35)}
+.charcoal .hole{background:#47484d}.green .hole{background:#11402c}.marigold .hole{background:#d19a26}.burgundy .hole{background:#821f2d}
+.ticket h2{font-family:Anton,sans-serif;font-weight:400;font-size:calc(var(--u)*50);line-height:1;letter-spacing:-.01em;white-space:nowrap}
+.ticket .r{font-weight:700;font-size:calc(var(--u)*12);letter-spacing:.02em;padding:calc(var(--u)*4) 0 calc(var(--u)*3);border-bottom:1.5px dotted #2a2a2a;text-align:right}
+.intake{left:calc(var(--u)*470);top:calc(var(--u)*252);width:calc(var(--u)*500);padding:calc(var(--u)*30) calc(var(--u)*40) calc(var(--u)*28) calc(var(--u)*52)}
+.field{display:flex;justify-content:space-between;align-items:flex-end;font-size:calc(var(--u)*14);font-weight:700;padding:calc(var(--u)*10) 0 calc(var(--u)*5);border-bottom:1.5px dotted #2a2a2a}
+.field em{font-style:normal;font-weight:500;color:#555}
+.drop{margin-top:calc(var(--u)*16);border:1.5px dashed #999;border-radius:calc(var(--u)*4);padding:calc(var(--u)*16);text-align:center;font-size:calc(var(--u)*13);font-weight:600;color:#444}
+.drop small{display:block;font-weight:500;color:#777;margin-top:calc(var(--u)*4);text-decoration:underline}
+.go{margin-top:calc(var(--u)*16);background:var(--ink);color:#fff;font-weight:700;font-size:calc(var(--u)*15);padding:calc(var(--u)*12);text-align:center;border-radius:calc(var(--u)*3)}
+.toggle{margin-top:calc(var(--u)*10);font-size:calc(var(--u)*12);color:#555;font-weight:600}
+
+/* case mode */
+.screen{left:calc(var(--u)*272.8);top:calc(var(--u)*102.7);width:calc(var(--u)*894.4);height:calc(var(--u)*604.7);border-radius:3px;background:#000;overflow:hidden;z-index:8;color:#fff;padding:calc(var(--u)*34) calc(var(--u)*40)}
+.screen::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,0) 38%);pointer-events:none}
+.screen .lbl{font-size:calc(var(--u)*13);letter-spacing:.16em;text-transform:uppercase;color:#a1a1aa;font-weight:700}
+.big{font-weight:900;font-size:calc(var(--u)*110);line-height:.9;letter-spacing:-.04em}
+.big small{font-size:calc(var(--u)*22);font-weight:600;letter-spacing:0;color:#a1a1aa;margin-left:calc(var(--u)*10)}
+.skills{margin-top:calc(var(--u)*18);display:grid;gap:calc(var(--u)*7)}
+.sk{display:grid;grid-template-columns:calc(var(--u)*150) 1fr calc(var(--u)*90);align-items:center;gap:calc(var(--u)*14);font-size:calc(var(--u)*15)}
+.sk b{font-weight:700}
+.bar{height:calc(var(--u)*6);background:#27272a;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:#e4e4e7;border-radius:99px}
+.chip{display:flex;align-items:center;gap:calc(var(--u)*7);font-size:calc(var(--u)*12);font-weight:700;letter-spacing:.04em}
+.dot{width:calc(var(--u)*12);height:calc(var(--u)*12);border-radius:50%;display:inline-block}
+.s .dot{background:var(--strong)}.s{color:var(--strong)}
+.p .dot{background:linear-gradient(90deg,var(--partial) 50%,transparent 50%);box-shadow:inset 0 0 0 1.5px var(--partial)}.p{color:var(--partial)}
+.m .dot{box-shadow:inset 0 0 0 1.5px #fff}.m{color:#d4d4d8}
+.ev{grid-column:1/-1;font-size:calc(var(--u)*12);color:#8b8b93;margin:calc(var(--u)*-3) 0 calc(var(--u)*3) calc(var(--u)*164)}
+.proj h3{font-size:calc(var(--u)*34);font-weight:800;letter-spacing:-.02em;margin:calc(var(--u)*6) 0 calc(var(--u)*10)}
+.proj p{font-size:calc(var(--u)*15);line-height:1.45;color:#d4d4d8;max-width:calc(var(--u)*780)}
+.ms{margin-top:calc(var(--u)*16);display:grid;gap:calc(var(--u)*8)}
+.ms div{font-size:calc(var(--u)*15);display:flex;gap:calc(var(--u)*12);align-items:baseline}
+.ms span{width:calc(var(--u)*22);height:calc(var(--u)*22);border:1.5px solid #52525b;border-radius:calc(var(--u)*4);flex:none;font-size:calc(var(--u)*11);display:grid;place-items:center;color:#a1a1aa}
+.techs{display:flex;gap:calc(var(--u)*6);margin-top:calc(var(--u)*16);flex-wrap:wrap}
+.techs i{font-style:normal;font-size:calc(var(--u)*12);font-weight:700;padding:calc(var(--u)*5) calc(var(--u)*10);border-radius:99px;background:#27272a}
+.bullet{margin-top:calc(var(--u)*18);border-left:3px solid var(--strong);background:#111113;padding:calc(var(--u)*12) calc(var(--u)*16);font-size:calc(var(--u)*14);line-height:1.45}
+.bullet b{display:block;font-size:calc(var(--u)*11);letter-spacing:.14em;text-transform:uppercase;color:var(--strong);margin-bottom:calc(var(--u)*4)}
+.caseticket{right:calc(var(--u)*32);top:calc(var(--u)*80);width:calc(var(--u)*300);padding:calc(var(--u)*26) calc(var(--u)*28) calc(var(--u)*12) calc(var(--u)*40);z-index:12}
+.caseticket h2{font-size:calc(var(--u)*40)}
+.desc{left:calc(var(--u)*28);top:calc(var(--u)*300);width:calc(var(--u)*200);z-index:12;color:#fff}
+.desc .k{font-weight:700;font-size:calc(var(--u)*17);letter-spacing:-.02em}
+.desc p{margin-top:calc(var(--u)*12);font-size:calc(var(--u)*15);line-height:1.36;font-weight:500;opacity:.92}
+.desc .num{margin-top:calc(var(--u)*20);font-size:calc(var(--u)*12);letter-spacing:.16em;font-weight:700;opacity:.7}
+.nav{position:absolute;bottom:calc(var(--u)*90);z-index:12;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*9);font-size:calc(var(--u)*15);font-weight:600;line-height:1.05;text-align:center;color:#18181b}
+.nav .c{width:calc(var(--u)*50);height:calc(var(--u)*50);border-radius:50%;border:1.6px solid currentColor;display:grid;place-items:center}
+.nav .c svg{width:calc(var(--u)*24);height:calc(var(--u)*24)}
+.nav.next .c{background:#18181b;color:#d9d8dc}
+.nav.next span{color:#18181b}
+.logo{position:absolute;left:50%;top:calc(var(--u)*16);transform:translateX(-50%);z-index:20;font-weight:600;font-size:calc(var(--u)*19);letter-spacing:.14em;color:#fff}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:14px}
+.flow div{background:#17171a;border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.45;color:#d4d4d8}
+.flow b{display:block;color:#fff;font-size:14px;margin-bottom:2px}
+/* dive demo */
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px;align-items:center}
+.ctl span{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#a1a1aa;font-weight:700;margin-right:4px}
+.ctl button{font:inherit;font-size:14px;font-weight:650;padding:8px 14px;border-radius:6px;border:1px solid #3f3f46;background:#1c1c20;color:#e8e8ea;cursor:pointer}
+.ctl button:hover{background:#26262a}
+.ctl button:focus-visible{outline:2px solid var(--partial);outline-offset:2px}
+.ctl button[aria-pressed="true"]{background:#e8e8ea;color:#0e0e10;border-color:#e8e8ea}
+.ctl button.go2{background:var(--partial);color:#1a1a1d;border-color:var(--partial)}
+.ctl button:disabled{opacity:.45;cursor:default}
+.ctl .sep{width:1px;height:24px;background:#3f3f46;margin:0 6px}
+#dv .herolayer{position:absolute;inset:0;z-index:2}
+#dv .caseplate{z-index:7;opacity:0;-webkit-mask-image:linear-gradient(180deg,transparent 11%,#000 20%,#000 87%,transparent 95.7%),linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,transparent 11%,#000 20%,#000 87%,transparent 95.7%),linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask-composite:intersect}
+#dv .screen{opacity:0}
+#dv .flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:2}
+#dv .badge{z-index:5}
+@media (max-width:600px){body{padding:24px 16px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Become: design preview</h1>
+  <p>The ideal future you, built from real job postings, and the path to becoming them. Static mockups of the design in <code>docs/frontend-design.md</code>, laid out in the brief's 1440×810 frame.</p>
+  <div class="note"><b>Two things to know:</b> all four personas show the <b>new</b> photos, loaded from <code>assets/personas/</code>. Every image, including the laptop photos and the badge, loads from that folder; nothing comes from an outside server. The dive uses the code zoom; video clips come after the hackathon. All report numbers are <b>example data</b>, and the badges show the persona names where your own name will go, not a real analysis.</div>
+</header>
+
+<h2 class="sec">1 · The personas</h2>
+<div class="personas" id="personas"></div>
+
+<h2 class="sec">2 · The journey</h2>
+<div class="flow">
+  <div><b>0 · Who?</b>Empty studio. Fill in the intake ticket: role, level, city, resume.</div>
+  <div><b>1 · Meet them</b>The persona arrives. The Future You card fills in while the analysis runs.</div>
+  <div><b>2 · The dive</b>Scroll: the camera pushes into the laptop in their hand.</div>
+  <div><b>3 · The path</b>The laptop shows where you stand, then one project per step.</div>
+</div>
+
+<h2 class="sec">3 · Screens</h2>
+
+<h3>State 0 · Who do you want to be?</h3>
+<p class="cap">First load. No persona yet, an empty badge sleeve, and the intake ticket in the brief's punched-card style. The ticket asks for your first name, which goes on the badge, and how you want to be shown, which picks a woman or a man persona.</p>
+<div class="mock charcoal" id="s0"></div>
+
+<h3 style="margin-top:40px">State 1 · Meet them (woman, data role)</h3>
+<p class="cap">Noctara, "Senior Data Analyst, Chicago". The name is the first row on the card: the persona's name in these mockups, yours in the real tool. The wordmark becomes the role, the handwriting carries the level and city, and the Future You card fills line by line while the pipeline runs. The last two rows are still waiting here.</p>
+<div class="mock charcoal" id="s1"></div>
+
+<h3 style="margin-top:40px">State 1 · Meet them (man, other role)</h3>
+<p class="cap">Haldoren, "Product Manager, remote". Not a data role, so the green studio appears, and the wordmark is the first word of the role. Shown complete, ready to dive.</p>
+<div class="mock green" id="s1g"></div>
+
+<h3 style="margin-top:40px">State 1 · Meet them (woman, other role)</h3>
+<p class="cap">Miravel, "Senior Software Engineer, Atlanta". The marigold studio, with dark ink for the hint because the stage is light.</p>
+<div class="mock marigold" id="s1e"></div>
+
+<h3 style="margin-top:40px">State 1 · Meet them (man, data role)</h3>
+<p class="cap">Valmonte, "Senior Data Architect, remote". The burgundy studio.</p>
+<div class="mock burgundy" id="s1a"></div>
+
+<h3 style="margin-top:40px">State 1 · Same role, different person</h3>
+<p class="cap">A man who wants "Senior Data Analyst, Chicago", the same role as the Noctara mockup above. The wordmark and handwriting are identical; the persona and studio become Valmonte's.</p>
+<div class="mock burgundy" id="s1x"></div>
+
+<h3 style="margin-top:40px">State 3 · Case 01: where you stand</h3>
+<p class="cap">After the dive. The laptop screen is live HTML: the fit score, then each skill with how often postings ask for it and your grade. Strong grades quote your resume.</p>
+<div class="mock charcoal" id="c1"></div>
+
+<h3 style="margin-top:40px">State 3 · Case 02: step 1</h3>
+<p class="cap">Each project is a step toward the persona: brief, milestones, tech, and the resume bullet you earn when it's done.</p>
+<div class="mock charcoal" id="c2"></div>
+
+<h2 class="sec">4 · The dive without a video clip</h2>
+<h3>Try both versions</h3>
+<p class="cap">Live demo, built only from the still photos. <b>Plain dissolve</b> is the brief's fallback: one photo fades into the other. <b>Code zoom</b> scales the hero toward the laptop in the persona's hand while the straight-on laptop grows into place. Neither needs a generated clip.</p>
+<div class="ctl" id="dvPersona"><span>Persona</span>
+  <button data-k="analyst" aria-pressed="true">A · Noctara</button>
+  <button data-k="generic" aria-pressed="false">B · Haldoren</button>
+  <button data-k="engineer" aria-pressed="false">C · Miravel</button>
+  <button data-k="architect" aria-pressed="false">D · Valmonte</button>
+</div>
+<div class="ctl"><span>Dive</span>
+  <button class="go2" id="dvDissolve">Plain dissolve</button>
+  <button class="go2" id="dvZoom">Code zoom</button>
+  <i class="sep"></i>
+  <button id="dvBack" disabled>Back to hero</button>
+</div>
+<div class="mock charcoal" id="dv"></div>
+</div>
+
+<script>
+const A='../assets/personas/';
+const P={
+  analyst:{plate:A+'noctara-plate.png',case:A+'noctara-case.png',cut:A+'noctara-cut.png',phPos:'-212px -21px'},
+  engineer:{plate:A+'miravel-plate.png',case:A+'miravel-case.png',cut:A+'miravel-cut.png',phPos:'-216px -23px'},
+  architect:{plate:A+'valmonte-plate.png',case:A+'valmonte-case.png',cut:A+'valmonte-cut.png',phPos:'-203px -21px'},
+  generic:{plate:A+'haldoren-plate.png',case:A+'haldoren-case.png',cut:A+'haldoren-cut.png',phPos:'-212px -16px'}
+};
+const BADGE=A+'badge.png';
+
+document.getElementById('personas').innerHTML=[
+ ['analyst','Noctara · woman · data roles','Charcoal to smoke studio. Shown to women targeting analyst, scientist or architect roles.','New: Black woman, early 30s, long natural curls',['#151516','#413f43','#77757b','#c6c2ca']],
+ ['generic','Haldoren · man · every other role','Deep green to mint studio. Shown to men targeting engineer, product and all other roles.','New: young Black man, mid 20s, low fade',['#0c3523','#14503a','#11402c','#9fd8bf']],
+ ['engineer','Miravel · woman · every other role','Marigold to butter studio. Shown to women targeting engineer, product and all other roles.','New: Black woman, mid 30s, long locs',['#bd8d29','#d19a26','#f0cc66','#f9ecc7']],
+ ['architect','Valmonte · man · data roles','Burgundy to cream studio. Shown to men targeting analyst, scientist or architect roles.','New: Black man, late 30s, long braids',['#4a0d18','#821f2d','#b45355','#ead3c1']]
+].map(([k,t,d,w,sw])=>`<div class="pcard"><div class="hero" style="background-image:url('${P[k].plate}')"></div><div class="body"><h3>${t}</h3><p class="cap" style="margin:4px 0 0">${d}</p><div class="tags"><span class="pill ${w.startsWith('New')?'':'warn'}">${w}</span></div><div class="strip"><div style="background-image:url('${P[k].cut}')"></div><div style="background-image:url('${P[k].case}');background-size:cover"></div><div style="background-image:url('${BADGE}')"></div></div><div class="strip" style="margin-top:0"><span>cutout · ${w.startsWith('New')?'new':'to generate'}</span><span>laptop plate · keep</span><span>badge · keep</span></div><div class="sw">${sw.map(c=>`<i style="background:${c}"></i>`).join('')}</div></div></div>`).join('');
+
+const svgWM=(text,dark,mid,end)=>`<svg class="abs wm" viewBox="0 0 1440 260" preserveAspectRatio="none"><defs><linearGradient id="g${text}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="${mid||(dark?'#f3f2f5':'#f1f5f3')}" stop-opacity=".9"/><stop offset="1" stop-color="${end||(dark?'#d9d8dc':'#d7e6de')}" stop-opacity=".28"/></linearGradient></defs><text x="14" y="214" textLength="1412" lengthAdjust="spacingAndGlyphs" font-family="Inter Tight" font-weight="900" font-size="268" letter-spacing="-6" fill="url(#g${text})">${text}</text></svg>`;
+const tags=(ready)=>`<div class="tagbar"><div class="tag" style="left:calc(var(--u)*30)">the ideal you</div><div class="tag ${ready?'':'off'}" style="left:calc(var(--u)*200)">your path</div><div class="tag" style="right:calc(var(--u)*210)">postings</div><div class="tag" style="right:calc(var(--u)*32)">new target</div></div>`;
+const holes=`<i class="hole" style="left:calc(var(--u)*12);top:calc(var(--u)*12)"></i><i class="hole" style="right:calc(var(--u)*12);top:calc(var(--u)*12)"></i><i class="hole" style="left:calc(var(--u)*12);bottom:calc(var(--u)*12)"></i><i class="hole" style="right:calc(var(--u)*12);bottom:calc(var(--u)*12)"></i>`;
+const card=(k,rows,role)=>`<div class="abs badge"><img src="${BADGE}" alt=""><div class="card">${rows?`<h4>FUTURE<br>YOU</h4><div class="yr">2026</div><div class="role">${role}</div><div class="ph" style="background-image:url('${P[k].cut}');background-position:calc(var(--u)*${P[k].phPos.split(' ')[0].replace('px','')}) calc(var(--u)*${P[k].phPos.split(' ')[1].replace('px','')})"></div>${rows.map(([l,v,c])=>`<div class="row ${c||''}"><span>${l}</span><b>${v}</b></div>`).join('')}`:''}</div></div>`;
+
+document.getElementById('s0').innerHTML=`<div class="bg"></div>${svgWM('WHO?',1)}<div class="abs script">do you want to be</div>${card('analyst',null)}
+<div class="ticket intake">${holes}<h2>BECOME</h2>
+<div class="field"><span>NAME</span><em>your first name</em></div>
+<div class="field"><span>ROLE</span><em>Data Analyst</em></div>
+<div class="field"><span>YEARS OF EXPERIENCE</span><em>7 &nbsp;→&nbsp; senior</em></div>
+<div class="field"><span>CITY</span><em>Chicago</em></div>
+<div class="field"><span>SHOW ME AS</span><em><u>woman</u> · man · no preference</em></div>
+<div class="drop">drop your resume (PDF)<small>or paste text</small></div>
+<div class="toggle">○ use one posting instead</div>
+<div class="go">become them →</div></div>${tags(false)}`;
+
+document.getElementById('s1').innerHTML=`<div class="bg"></div><img class="abs plate" src="${P.analyst.plate}" alt="">${svgWM('ANALYST',1)}<img class="abs cut" src="${P.analyst.cut}" alt=""><div class="abs script">senior · chicago</div>
+${card('analyst',[['NAME','NOCTARA'],['CITY','CHICAGO'],['MARKET','25 POSTINGS'],['TOP SKILL','reading…','wait'],['YOU','…','wait']],'SENIOR DATA ANALYST')}
+${tags(false)}<div class="hint dark"><i></i>building your path…</div>`;
+
+document.getElementById('s1g').innerHTML=`<div class="bg"></div><img class="abs plate" src="${P.generic.plate}" alt="">${svgWM('PRODUCT',0)}<img class="abs cut" src="${P.generic.cut}" alt=""><div class="abs script">product manager · remote</div>
+${card('generic',[['NAME','HALDOREN'],['CITY','REMOTE'],['MARKET','25 POSTINGS'],['TOP SKILL','ROADMAPPING'],['YOU','48% THERE','hot']],'PRODUCT MANAGER')}
+${tags(true)}<div class="hint dark"><i></i>scroll into your path</div>`;
+
+document.getElementById('s1e').innerHTML=`<div class="bg"></div><img class="abs plate" src="${P.engineer.plate}" alt="">${svgWM('ENGINEER',0,'#fff8e6','#f9ecc7')}<img class="abs cut" src="${P.engineer.cut}" alt=""><div class="abs script">senior · atlanta</div>
+${card('engineer',[['NAME','MIRAVEL'],['CITY','ATLANTA'],['MARKET','25 POSTINGS'],['TOP SKILL','SYSTEM DESIGN'],['YOU','57% THERE','hot']],'SENIOR SOFTWARE ENGINEER')}
+${tags(true)}<div class="hint dark"><i></i>scroll into your path</div>`;
+
+document.getElementById('s1a').innerHTML=`<div class="bg"></div><img class="abs plate" src="${P.architect.plate}" alt="">${svgWM('ARCHITECT',0,'#f8ece4','#ead3c1')}<img class="abs cut" src="${P.architect.cut}" alt=""><div class="abs script">senior · remote</div>
+${card('architect',[['NAME','VALMONTE'],['CITY','REMOTE'],['MARKET','25 POSTINGS'],['TOP SKILL','DATA MODELING'],['YOU','51% THERE','hot']],'SENIOR DATA ARCHITECT')}
+${tags(true)}<div class="hint dark"><i></i>scroll into your path</div>`;
+
+document.getElementById('s1x').innerHTML=`<div class="bg"></div><img class="abs plate" src="${P.architect.plate}" alt="">${svgWM('ANALYST',0,'#f8ece4','#ead3c1').replace(/id="g/,'id="gx').replace(/url\(#g/,'url(#gx')}<img class="abs cut" src="${P.architect.cut}" alt=""><div class="abs script">senior · chicago</div>
+${card('architect',[['NAME','VALMONTE'],['CITY','CHICAGO'],['MARKET','25 POSTINGS'],['TOP SKILL','SQL'],['YOU','58% THERE','hot']],'SENIOR DATA ANALYST')}
+${tags(true)}<div class="hint dark"><i></i>scroll into your path</div>`;
+
+const arrowP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+const arrowN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const caseShell=(screen,title,rows,key,text,num)=>`<div class="bg"></div><img class="abs caseplate" src="${P.analyst.case}" alt=""><div class="abs screen">${screen}</div>
+<div class="ticket caseticket">${holes}<h2>${title}</h2><div style="margin-top:calc(var(--u)*8)">${rows.map(r=>`<div class="r">${r}</div>`).join('')}</div></div>
+<div class="abs desc"><div class="k">${key}</div><p>${text}</p><div class="num">${num}</div></div>
+<div class="nav prev" style="left:calc(var(--u)*80)"><div class="c">${arrowP}</div><span>previous <br>step</span></div>
+<div class="nav next" style="right:calc(var(--u)*80)"><div class="c">${arrowN}</div><span>next <br>step</span></div>
+<div class="logo">SENIOR DATA ANALYST</div>${tags(true)}`;
+
+const sk=[['SQL',92,'s','Wrote SQL queries against a PostgreSQL sales database (joins, window functions, CTEs)…'],['Python',80,'p'],['Tableau',64,'s','Built a Tableau dashboard tracking sell-through and stockouts by store…'],['A/B testing',52,'m'],['Excel',48,'s'],['dbt',36,'m'],['Statistics',32,'p']];
+const G={s:'STRONG',p:'PARTIAL',m:'MISSING'};
+document.getElementById('c1').innerHTML=caseShell(
+ `<div class="lbl">how close you are</div><div class="big">62%<small>to the ideal you</small></div><div class="skills">${sk.map(([n,pct,g,ev])=>`<div class="sk"><b>${n}</b><div class="bar"><i style="width:${pct}%"></i></div><div class="chip ${g}"><span class="dot"></span>${G[g]}</div></div>${ev?`<div class="ev">“${ev}”</div>`:''}`).join('')}</div>`,
+ 'WHERE YOU STAND',['62% THERE','6 STRONG · 4 PARTIAL · 5 MISSING','25 POSTINGS'],'// you, now','— what the ideal you has that you already share, and what they have that you don’t yet.','01 / 04');
+
+document.getElementById('c2').innerHTML=caseShell(
+ `<div class="proj"><div class="lbl">step 1 · ~6 weeks</div><h3>Store experiment lab</h3><p>Design and analyse an A/B test of a markdown strategy on public retail data, with a dbt model feeding a Python analysis and a Tableau readout for store leads.</p>
+ <div class="ms"><div><span>1</span>Model the sales data in dbt on top of PostgreSQL</div><div><span>2</span>Simulate a markdown experiment and check the sample size</div><div><span>3</span>Analyse the result in Python with confidence intervals</div><div><span>4</span>Publish a Tableau readout with a one-page recommendation</div></div>
+ <div class="techs"><i>dbt</i><i>Python</i><i>pandas</i><i>SciPy</i><i>PostgreSQL</i><i>Tableau</i></div>
+ <div class="bullet"><b>resume bullet when done</b>Designed and analysed a markdown A/B test on 1.2M retail transactions with dbt and Python, recommending a pricing change projected to lift margin 3%.</div></div>`,
+ 'EXPERIMENT LAB',['~6 WEEKS','CLOSES 3 GAPS','BUILDS ON SQL'],'// step 1','— closes A/B testing, dbt and Python. Finish it and you are three skills closer.','02 / 04');
+
+/* ---- dive demo: plain dissolve vs code zoom ---- */
+(()=>{
+const TH={
+ analyst:{cls:'charcoal',wm:['ANALYST',1],script:'senior · chicago',role:'SENIOR DATA ANALYST',pct:'62',name:'NOCTARA'},
+ generic:{cls:'green',wm:['PRODUCT',0],script:'product manager · remote',role:'PRODUCT MANAGER',pct:'48',name:'HALDOREN'},
+ engineer:{cls:'marigold',wm:['ENGINEER',0,'#fff8e6','#f9ecc7'],script:'senior · atlanta',role:'SENIOR SOFTWARE ENGINEER',pct:'57',name:'MIRAVEL'},
+ architect:{cls:'burgundy',wm:['ARCHITECT',0,'#f8ece4','#ead3c1'],script:'senior · remote',role:'SENIOR DATA ARCHITECT',pct:'51',name:'VALMONTE'}
+};
+// Laptop in the persona's hand, in 1440x810 frame units (same in all four plates),
+// and the straight-on laptop screen it has to land on.
+const HAND={cx:942,cy:411,w:344}, SCREEN={cx:720,cy:405,w:894.4};
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const dv=document.getElementById('dv'), $=q=>dv.querySelector(q);
+let key='analyst', busy=false, anims=[];
+const run=(el,kf,o)=>{const a=el.animate(kf,{fill:'both',easing:'cubic-bezier(.2,.8,.2,1)',...o,duration:RM?0:o.duration,delay:RM?0:(o.delay||0)});anims.push(a);return a.finished.catch(()=>{});};
+
+function build(){
+  anims.forEach(a=>a.cancel()); anims=[]; busy=false;
+  const t=TH[key];
+  dv.className='mock '+t.cls;
+  dv.innerHTML=`<div class="bg"></div>
+<div class="herolayer"><img class="abs plate" src="${P[key].plate}" alt="">${svgWM(...t.wm).replace(/id="g/,'id="gdv').replace(/url\(#g/,'url(#gdv')}<img class="abs cut" src="${P[key].cut}" alt=""><div class="abs script">${t.script}</div></div>
+${card(key,[['NAME',t.name],['MARKET','25 POSTINGS'],['YOU',t.pct+'% THERE','hot']],t.role)}
+<img class="abs caseplate" src="${P[key].case}" alt="">
+<div class="abs screen"><div class="lbl">where you stand</div><div class="big">${t.pct}%<small>of the way there</small></div><div class="flash"></div></div>
+${tags(true)}`;
+  document.getElementById('dvBack').disabled=true;
+  document.getElementById('dvDissolve').disabled=document.getElementById('dvZoom').disabled=false;
+}
+
+async function dive(mode){
+  if(busy) return; busy=true;
+  document.getElementById('dvDissolve').disabled=document.getElementById('dvZoom').disabled=true;
+  const u=dv.clientWidth/1440, hero=$('.herolayer'), cp=$('.caseplate'), sc=$('.screen'), out='cubic-bezier(.5,0,.75,0)';
+  // hero out, as in the brief
+  run($('.wm'),[{transform:'none',opacity:1},{transform:`translateY(${-40*u}px)`,opacity:0}],{duration:380,easing:out});
+  run($('.script'),[{opacity:1},{opacity:0}],{duration:380,easing:out});
+  await run($('.badge'),[{transform:'rotate(-1deg)',opacity:1},{transform:'translateY(-110%) rotate(-6deg)',opacity:0}],{duration:380,easing:out});
+  if(mode==='dissolve'){
+    run(hero,[{opacity:1},{opacity:0}],{duration:500});
+    await run(cp,[{opacity:0},{opacity:1}],{duration:500});
+  }else{
+    const k=SCREEN.w/HAND.w, glide='cubic-bezier(.65,0,.35,1)';
+    hero.style.transformOrigin=`${HAND.cx*u}px ${HAND.cy*u}px`;
+    cp.style.transformOrigin=`${SCREEN.cx*u}px ${(SCREEN.cy+105.47)*u}px`;
+    // the hero pushes in on the laptop in the hand and melts away near the end
+    run(hero,[{transform:'none',filter:'blur(0)',opacity:1},
+              {transform:`translate(${(SCREEN.cx-HAND.cx)*.55*u}px,${(SCREEN.cy-HAND.cy)*.55*u}px) scale(${1+(k-1)*.6})`,filter:`blur(${3*u}px)`,opacity:1,offset:.55},
+              {transform:`translate(${(SCREEN.cx-HAND.cx)*u}px,${(SCREEN.cy-HAND.cy)*u}px) scale(${k})`,filter:`blur(${10*u}px)`,opacity:0}],{duration:1150,easing:glide});
+    // the straight-on laptop fades in small and soft-edged, then grows into place
+    await run(cp,[{transform:`translate(${(HAND.cx-SCREEN.cx)*.35*u}px,${(HAND.cy-SCREEN.cy)*.35*u}px) scale(.62)`,filter:`blur(${8*u}px)`,opacity:0},
+                  {opacity:0,offset:.4},
+                  {transform:'none',filter:'blur(0)',opacity:1}],{duration:1150,easing:glide});
+  }
+  // arrive: screen on with a flash
+  run(sc,[{opacity:0},{opacity:1}],{duration:200});
+  await run($('.flash'),[{opacity:0},{opacity:.55},{opacity:0}],{duration:600,easing:'ease-out'});
+  document.getElementById('dvBack').disabled=false;
+}
+
+document.getElementById('dvPersona').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  key=b.dataset.k;
+  document.querySelectorAll('#dvPersona button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  build();
+});
+document.getElementById('dvDissolve').addEventListener('click',()=>dive('dissolve'));
+document.getElementById('dvZoom').addEventListener('click',()=>dive('zoom'));
+document.getElementById('dvBack').addEventListener('click',build);
+build();
+})();
+</script>
+</body>
+</html>
