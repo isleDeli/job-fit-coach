@@ -12,16 +12,16 @@
 /* ---------- tokens ---------- */
 :root{--ink:#0d0f0e;--strong:#d9f99d;--partial:#fde68a;--n:1px}
 body{--stage-900:#141415;--stage-800:#47484d;--stage-grad:linear-gradient(180deg,#151516 0%,#413f43 33%,#77757b 55%,#aba6af 78%,#c6c2ca 100%);
-  --hint-ink:#18181b;--desc-ink:#fff;--nav-ink:#18181b;--logo-ink:#fff;--next-fill:#18181b;--next-arrow:#d9d8dc;--next-hover:#47484d;--next-hover-arrow:#fff;
+  --desc-ink:#fff;--nav-ink:#18181b;--logo-ink:#fff;--next-fill:#18181b;--next-arrow:#d9d8dc;--next-hover:#47484d;--next-hover-arrow:#fff;
   --wm-mid:#f3f2f5;--wm-end:#d9d8dc}
 body.th-green{--stage-900:#0b2f20;--stage-800:#11402c;--stage-grad:linear-gradient(180deg,#0c3523 0%,#14503a 45%,#9fd8bf 100%);
-  --hint-ink:#0b2f20;--desc-ink:#fff;--nav-ink:#0b2f20;--logo-ink:#fff;--next-fill:#0b2f20;--next-arrow:#cfeee0;--next-hover:#11402c;--next-hover-arrow:#fff;
+  --desc-ink:#fff;--nav-ink:#0b2f20;--logo-ink:#fff;--next-fill:#0b2f20;--next-arrow:#cfeee0;--next-hover:#11402c;--next-hover-arrow:#fff;
   --wm-mid:#f1f5f3;--wm-end:#d7e6de}
 body.th-marigold{--stage-900:#bd8d29;--stage-800:#d19a26;--stage-grad:linear-gradient(180deg,#be8e2a 0%,#deb142 33%,#f0cc66 55%,#f9e6ab 78%,#f9ecc7 100%);
-  --hint-ink:#4a3206;--desc-ink:#4a3206;--nav-ink:#4a3206;--logo-ink:#4a3206;--next-fill:#4a3206;--next-arrow:#fbeec0;--next-hover:#d19a26;--next-hover-arrow:#fff;
+  --desc-ink:#4a3206;--nav-ink:#4a3206;--logo-ink:#4a3206;--next-fill:#4a3206;--next-arrow:#fbeec0;--next-hover:#d19a26;--next-hover-arrow:#fff;
   --wm-mid:#fff8e6;--wm-end:#f9ecc7}
 body.th-burgundy{--stage-900:#4a0d18;--stage-800:#821f2d;--stage-grad:linear-gradient(180deg,#4f0f1a 0%,#852831 33%,#b45355 55%,#daa493 78%,#ead3c1 100%);
-  --hint-ink:#3a0a14;--desc-ink:#fff;--nav-ink:#3a0a14;--logo-ink:#fff;--next-fill:#3a0a14;--next-arrow:#f0d6c6;--next-hover:#821f2d;--next-hover-arrow:#fff;
+  --desc-ink:#fff;--nav-ink:#3a0a14;--logo-ink:#fff;--next-fill:#3a0a14;--next-arrow:#f0d6c6;--next-hover:#821f2d;--next-hover-arrow:#fff;
   --wm-mid:#f8ece4;--wm-end:#ead3c1}
 
 *{box-sizing:border-box;margin:0;padding:0}
@@ -97,12 +97,19 @@ button,input,textarea{font:inherit;color:inherit}
 .t1{left:calc(var(--n)*30)}.t2{left:calc(var(--n)*200)}.t3{right:calc(var(--n)*210)}.t4{right:calc(var(--n)*32)}
 .logo{position:absolute;left:50%;top:calc(var(--n)*14);transform:translateX(-50%);background:none;border:0;cursor:pointer;color:var(--logo-ink);font-weight:600;font-size:calc(var(--n)*19);letter-spacing:.14em;opacity:0;visibility:hidden;transition:opacity .4s;white-space:nowrap}
 .is-case .logo{opacity:1;visibility:visible}
-.hint{position:absolute;left:50%;bottom:calc(var(--n)*22);transform:translateX(-50%);display:flex;align-items:center;gap:calc(var(--n)*10);color:var(--hint-ink);font-size:calc(var(--n)*12);letter-spacing:.18em;text-transform:uppercase;font-weight:600;opacity:.85;white-space:nowrap;padding:calc(var(--n)*7) calc(var(--n)*16);border-radius:99px;background:rgba(255,255,255,.82);box-shadow:0 calc(var(--n)*4) calc(var(--n)*14) rgba(0,0,0,.12)}
-.hint .line{position:relative;width:1.5px;height:calc(var(--n)*22);background:color-mix(in srgb,currentColor 35%,transparent);overflow:hidden}
-.hint .line::after{content:"";position:absolute;left:0;top:-40%;width:100%;height:40%;background:currentColor;animation:drip 1.6s cubic-bezier(.6,0,.4,1) infinite}
+/* status bar: has its own scale so it stays readable in small windows */
+.hint{--n:clamp(.9px,min(100vw / 1440,100vh / 900)*1.15,1.8px);position:absolute;left:50%;bottom:calc(var(--n)*22);transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:calc(var(--n)*12);width:max-content;max-width:calc(100vw - 24px);padding:calc(var(--n)*13) calc(var(--n)*24);border-radius:calc(var(--n)*28);background:var(--ink);color:#fff;font-size:calc(var(--n)*17);line-height:1.3;font-weight:600;text-align:center;overflow:hidden;box-shadow:0 0 0 1.5px rgba(255,255,255,.35),0 calc(var(--n)*8) calc(var(--n)*28) rgba(0,0,0,.35)}
+.hint .line{position:relative;flex:none;width:2px;height:calc(var(--n)*22);background:rgba(255,255,255,.3);overflow:hidden}
+.hint .line::after{content:"";position:absolute;left:0;top:-40%;width:100%;height:40%;background:#fff;animation:drip 1.6s cubic-bezier(.6,0,.4,1) infinite}
 @keyframes drip{to{top:100%}}
-.hint.err{color:#b91c1c;opacity:1}
-body.th-burgundy .hint.err,body.th-green .hint.err{color:#7f1d1d}
+.hint .secs{color:var(--strong);font-variant-numeric:tabular-nums}
+.hint .secs:empty{display:none}
+.hint.load{padding-bottom:calc(var(--n)*18)}
+.hint.load .line{position:absolute;left:0;bottom:0;width:100%;height:calc(var(--n)*5)}
+.hint.load .line::after{top:0;left:-35%;width:35%;height:100%;background:var(--strong);animation:slide 1.5s ease-in-out infinite}
+@keyframes slide{to{left:100%}}
+.hint.err{background:#b91c1c}
+.hint.err .line{display:none}
 .is-case .hint,.busy .hint.idle{visibility:hidden}
 
 /* tickets */
@@ -258,7 +265,7 @@ body.th-burgundy .hint.err,body.th-green .hint.err{color:#7f1d1d}
   <button class="nav-case prev" id="prev"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span><span>previous <br>step</span></button>
   <button class="nav-case next" id="next"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span>next <br>step</span></button>
 
-  <div class="hint pre idle" id="hint" role="status" aria-live="polite"><span class="line"></span><span id="hintText">tell us who you want to be</span></div>
+  <div class="hint pre idle" id="hint" role="status" aria-live="polite"><span class="line"></span><span id="hintText">tell us who you want to be</span><span class="secs" id="hintSecs" aria-hidden="true"></span></div>
 </div>
 
 <dialog class="ticket signin" id="signin" aria-labelledby="siTitle">
@@ -372,8 +379,16 @@ function place(m) {
 addEventListener('resize', () => { frame.classList.remove('glide'); place(mode); fitTitle(); });
 
 /* ---------- hint ---------- */
+let hintTimer, searchStart = 0;
 function setHint(text, kind) {
   hintText.textContent = text;
+  hint.classList.toggle('load', kind === 'load');
+  clearInterval(hintTimer);
+  $('hintSecs').textContent = '';
+  if (kind === 'load') {
+    const tick = () => { $('hintSecs').textContent = Math.round((Date.now() - searchStart) / 1000) + 's'; };
+    tick(); hintTimer = setInterval(tick, 1000);
+  }
   hint.classList.toggle('err', kind === 'err');
   hint.classList.toggle('idle', kind !== 'err');
 }
@@ -421,7 +436,7 @@ async function entrance() {
   anim(script, [{opacity: 0, clipPath: 'inset(0 100% 0 0)'}, {opacity: 1, clipPath: 'inset(0)'}], {duration: 900, delay: 1050, easing: 'cubic-bezier(.5,0,.3,1)'});
   anim(intake, [{opacity: 0, transform: 'translateX(-50%) translateY(-40px) rotate(-3deg)'}, {offset: .7, transform: 'translateX(-50%) translateY(6px) rotate(.8deg)'}, {opacity: 1, transform: 'translateX(-50%)'}], {duration: 900, delay: 500});
   const drop = anim(badge, [{opacity: 0, transform: 'translateY(-120%) rotate(8deg)'}, {offset: .6, opacity: 1, transform: 'translateY(0) rotate(-3deg)'}, {offset: .8, transform: 'rotate(1.6deg)'}, {opacity: 1, transform: 'rotate(0)'}], {duration: 1500, delay: 700});
-  anim(hint, [{opacity: 0}, {opacity: .85}], {duration: 600, delay: 1800});
+  anim(hint, [{opacity: 0}, {opacity: 1}], {duration: 600, delay: 1800});
   await done(drop); drop.cancel(); badge.style.opacity = 1; startSway();
 }
 Promise.race([document.fonts.ready, sleep(2500)]).then(() => requestAnimationFrame(entrance));
@@ -526,6 +541,7 @@ async function meet() {
   body.append('use_saved', f.live ? 'false' : 'true');
   if (pdf) body.append('resume', pdf);
   ctrl = new AbortController();
+  searchStart = Date.now();
   const req = requestReport(body, ctrl.signal);
   req.catch(() => {})      // handled below, once the animation is done
     .then(() => dispatchEvent(new Event('usagechange')));
@@ -552,7 +568,7 @@ async function meet() {
   fillCard(p, f);
   logo.textContent = f.title.toUpperCase();
   place('hero');
-  setHint('building your path…');
+  setHint('building your path, usually 30 to 45 seconds', 'load');
 
   anim(plate, [{opacity: 0, transform: 'scale(1.04)'}, {opacity: 1, transform: 'none'}], {duration: 900});
   anim(cut, [{opacity: 0}, {opacity: 1}], {duration: 700, delay: 150});
@@ -652,7 +668,7 @@ const HAND = {cx: 942, cy: 411, w: 344}, SCREEN = {cx: 720, cy: 405, w: 894.4};
 let zoomAnims = [];
 async function toCase() {
   if (busy || state !== 'meet') return;
-  if (!ready) { setHint(report ? 'scroll into your path' : 'still building your path…'); return; }
+  if (!ready) { if (!hint.classList.contains('err')) setHint('still building your path, hang on', 'load'); return; }
   busy = true; document.body.classList.add('busy');
   sway?.cancel();
   const heroOut = [
@@ -747,7 +763,7 @@ async function toIntake() {
   wmText.textContent = 'WHO?'; script.textContent = 'do you want to be'; card.innerHTML = '';
   intake.classList.remove('away');
   document.querySelectorAll('.tag').forEach(t => t.style.opacity = 1);
-  wm.style.opacity = 1; script.style.opacity = 1; hint.style.opacity = .85;
+  wm.style.opacity = 1; script.style.opacity = 1; hint.style.opacity = 1;
   anim(wm, [{opacity: 0, transform: 'translateY(40px)'}, {opacity: 1, transform: 'none'}], {duration: 700});
   anim(script, [{opacity: 0, clipPath: 'inset(0 100% 0 0)'}, {opacity: 1, clipPath: 'inset(0)'}], {duration: 700, delay: 250});
   anim(intake, [{opacity: 0, transform: 'translateX(-50%) translateY(-40px) rotate(-3deg)'}, {opacity: 1, transform: 'translateX(-50%)'}], {duration: 700, delay: 150});
