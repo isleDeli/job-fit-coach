@@ -80,3 +80,9 @@ The last two commands are alternatives; run one of them.
 | `pipeline.py` | The same pipeline in Python; keep the prompts in step |
 | `server.py`, `app.py` | FastAPI server and Streamlit screen |
 | `docs/` | Design notes |
+
+## Copyright
+
+Copyright (c) 2026 Delilah Beverly. All rights reserved.
+
+This is a portfolio project. You're welcome to read the code and run it on your own computer to evaluate it. Please don't deploy it, or reuse its code, prompts, design or images, without written permission. See [LICENSE](LICENSE).

@@ -1,6 +1,7 @@
 {
   "name": "job-fit-coach",
   "private": true,
+  "license": "UNLICENSED",
   "type": "module",
   "scripts": {
     "build": "node scripts/build-site.mjs",
