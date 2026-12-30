@@ -31,16 +31,6 @@ npx netlify-cli dev --offline --dir dist
 
 Open the address it prints. Choose **live search** the first time, because there are no saved postings yet. `demo/sample_resume.pdf` is a fictional resume you can try.
 
-## Deploy to Netlify
-
-1. Create a Netlify project from this repo. `netlify.toml` already has the build settings.
-2. Add `ANTHROPIC_API_KEY` and `APIFY_TOKEN` to the project's environment variables.
-3. Under **Identity** in the project, choose **Enable Identity**. Until you do, nobody can sign in or run an analysis.
-4. Under Identity's registration settings, choose who can join: **Invite only** (you invite each person) or **Open** (anyone can create an account).
-5. Deploy again so the functions pick up the keys.
-
-Leave email confirmation on, so people can't get extra searches by making up addresses.
-
 ## Sign-in and daily limits
 
 Everyone signs in before running an analysis on Netlify. Every analysis spends your Anthropic and Apify credits, so there are two daily limits. To change them, set these environment variables and deploy again:
