@@ -2,14 +2,14 @@
 import type { Config } from "@netlify/functions";
 import { giveBack } from "../lib/access.ts";
 import { type Job, jobs, samples, validJobId } from "../lib/jobs.ts";
-import { analyze, fetchPostings, levelForYears, type Posting, postingFromPaste, preparePostings, slug } from "../lib/pipeline.ts";
+import { analyze, fetchPostings, levelForYears, type Posting, postingFromPaste, preparePostings, singular, slug } from "../lib/pipeline.ts";
 
 // The same live search within a day reuses its postings instead of paying for a new scrape.
 const REUSE_MS = 24 * 60 * 60 * 1000;
 
 async function getPostings(job: Job): Promise<{ postings: Posting[]; source: string } | null> {
   if (job.paste) return { postings: postingFromPaste(job.posting), source: "pasted" };
-  const key = slug(job.role, job.city);
+  const key = slug(singular(job.role), job.city);
   if (job.live) {
     const level = levelForYears(job.years);
     const recentKey = `recent/${key}/${level ?? "any"}`;
@@ -19,7 +19,8 @@ async function getPostings(job: Job): Promise<{ postings: Posting[]; source: str
       const postings = preparePostings(await fetchPostings(job.role, job.city, level));
       if (postings.length) {
         await samples().setJSON(key, postings);
-        await samples().setJSON(recentKey, { at: Date.now(), postings });
+        // A thin result isn't reused, so the next search can do better.
+        if (postings.length >= 10) await samples().setJSON(recentKey, { at: Date.now(), postings });
         return { postings, source: "live" };
       }
     } catch (e) {

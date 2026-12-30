@@ -32,19 +32,74 @@ export function levelForYears(years: number | null): string | null {
 
 // ---------- Job data ----------
 
-export async function fetchPostings(role: string, location: string, level: string | null) {
+/** "Data Analysts" -> "Data Analyst". Postings use the singular, and the title filter needs the exact word. */
+export const singular = (role: string) =>
+  role.trim().replace(/\s+/g, " ").replace(/(er|or|yst|ist|tect|ian|ant|ent)s$/i, "$1");
+
+const WANTED = 25;           // postings to ask for
+const ENOUGH = 12;           // fewer than this and other titles are used too
+const BACKUP_AFTER_MS = 7_000;
+const STOP_AFTER_MS = 20_000;
+const LAST_CHANCE_MS = 60_000; // only when nothing at all has been found
+
+type Item = Record<string, any>;
+
+/**
+ * Collects postings whose title matches the role. The scraper can take minutes when few titles match,
+ * but it saves postings as it finds them, so this stops it early and uses what is there. When matches
+ * are slow or few, a second search without the title filter fills the gap.
+ */
+export async function fetchPostings(role: string, location: string, level: string | null): Promise<Item[]> {
+  const name = singular(role);
   const excluded = LEVELS.find(([, l]) => l === level)?.[2];
   const client = new ApifyClient({ token: Netlify.env.get("APIFY_TOKEN") });
-  const run = await client.actor(ACTOR_ID).call({
-    keywords: role,
-    location,
-    datePosted: "r2592000", // past month
-    limit: 25,
-    titleInclude: [role],
-    ...(excluded && { titleExclude: excluded }),
-  }, { log: null });
-  if (run.status !== "SUCCEEDED") throw new Error(`Apify run did not succeed (status: ${run.status})`);
-  return (await client.dataset(run.defaultDatasetId).listItems()).items;
+  const began = Date.now();
+
+  const start = async (titleInclude?: string[]) => {
+    const run = await client.actor(ACTOR_ID).start({
+      keywords: name,
+      location,
+      datePosted: "r2592000", // past month
+      limit: WANTED,
+      ...(titleInclude && { titleInclude }),
+      ...(excluded && { titleExclude: excluded }),
+    }, { runTimeoutSecs: LAST_CHANCE_MS / 1000 });
+    const search = { items: [] as Item[], done: false, failed: false, stop: () => client.run(run.id).abort(), update: async () => {
+      if (search.done) return;
+      const { status } = (await client.run(run.id).get())!;
+      search.items = (await client.dataset(run.defaultDatasetId).listItems()).items;
+      search.done = !["READY", "RUNNING"].includes(status);
+      search.failed = search.done && !["SUCCEEDED", "TIMED-OUT"].includes(status);
+    } };
+    return search;
+  };
+
+  const exact = await start([...new Set([name, role.trim()])]);
+  let broad: Awaited<ReturnType<typeof start>> | null = null;
+  for (;;) {
+    await new Promise((r) => setTimeout(r, 1000));
+    await Promise.all([exact.update(), broad?.update()]);
+    const waited = Date.now() - began, few = exact.items.length < ENOUGH;
+    if (exact.items.length >= WANTED || (exact.done && !few)) break;
+    if (!broad && few && (exact.done || waited > BACKUP_AFTER_MS)) { broad = await start(); continue; }
+    if (exact.done && broad?.done) break;
+    if (exact.done && broad && exact.items.length + broad.items.length >= WANTED) break;
+    if (waited > (exact.items.length || broad?.items.length ? STOP_AFTER_MS : LAST_CHANCE_MS)) break;
+  }
+  for (const search of [exact, broad]) if (search && !search.done) search.stop().catch(() => {});
+
+  const found = [...exact.items];
+  if (found.length < ENOUGH && broad) {
+    // Fill up with the closest other titles: those that share the most words with the role.
+    const words = name.toLowerCase().split(" ");
+    const shared = (i: Item) => words.filter((w) => String(i.title ?? "").toLowerCase().includes(w)).length;
+    const ids = new Set(found.map((i) => String(i.id)));
+    const others = broad.items.filter((i) => !ids.has(String(i.id)) && shared(i)).sort((x, y) => shared(y) - shared(x));
+    found.push(...others.slice(0, ENOUGH - found.length));
+  }
+  console.log(`Postings: ${found.length} (${exact.items.length} exact, ${broad ? broad.items.length : "no"} broad) in ${Date.now() - began} ms`);
+  if (!found.length && (exact.failed || broad?.failed)) throw new Error("the Apify search failed");
+  return found;
 }
 
 /** Converts descriptionHtml to text, keeping headings and list items on their own lines. */
@@ -224,7 +279,9 @@ export async function analyze(input: {
   const { role, postings, years, resumeText, resumePdf } = input;
   const client = new Anthropic();
   const usage: Usage[] = [];
+  const began = Date.now();
   const { skills, work, counted } = await countSkills(client, role, postings, years, usage);
+  const counting = Date.now() - began;
 
   const level = levelForYears(years);
   const levelNote = level
@@ -253,6 +310,8 @@ export async function analyze(input: {
     fallbacks: "default",
   }).finalMessage();
   const report = readJson<{ grades: { skill: string; grade: Skill["grade"]; evidence: string }[]; projects: unknown[] }>(response, usage);
+
+  console.log(`Analysis: read and counted in ${counting} ms, report in ${Date.now() - began - counting} ms`);
 
   const grades = new Map(report.grades.map((g) => [key(g.skill), g]));
   const graded: Skill[] = skills.map((s) => {

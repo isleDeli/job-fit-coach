@@ -45,14 +45,19 @@ def level_for_years(years: int | None) -> str | None:
 
 # ---------- Job data ----------
 
+def singular(role: str) -> str:
+    """"Data Analysts" -> "Data Analyst". Postings use the singular, and the title filter needs the exact word."""
+    return re.sub(r"(er|or|yst|ist|tect|ian|ant|ent)s$", r"\1", " ".join(role.split()), flags=re.I)
+
+
 def fetch_postings(role: str, location: str, limit: int = 25, level: str | None = None) -> list[dict]:
     """Run the LinkedIn actor and return its raw dataset items."""
     run_input = {
-        "keywords": role,
+        "keywords": singular(role),
         "location": location,
         "datePosted": "r2592000",  # past month
         "limit": limit,
-        "titleInclude": [role],
+        "titleInclude": list(dict.fromkeys([singular(role), role.strip()])),
     }
     excluded = next((words for _, lvl, words in LEVELS if lvl == level), None)
     if excluded:
